@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ELITE ACCESS</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FFF7ED;
+            color: #1A1A1A;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        body.dark-mode #main-header,
+        body.dark-mode #bottom-nav,
+        body.dark-mode #product-details-page,
+        body.dark-mode #order-history-page {
+            background-color: #0f172a;
+            border-color: #1e293b;
+            color: #f1f5f9;
+        }
+        body.dark-mode .card-elevated,
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+        body.dark-mode .info-mini-card {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .text-slate-900,
+        body.dark-mode .text-slate-800,
+        body.dark-mode .brand-elite-text {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .text-slate-500,
+        body.dark-mode .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .btn-teal {
+            background: linear-gradient(135deg, #FF8F1F 0%, #FF7A00 60%, #EA580C 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 14px -4px rgba(255, 122, 0, 0.38);
+            transition: all 0.2s;
+        }
+        .btn-teal:active { transform: scale(0.97); }
+
+        .card-elevated {
+            background: #FFFFFF;
+            border: 1.5px solid #F1F5F9;
+            border-radius: 1.25rem;
+            box-shadow: 0 6px 18px -6px rgba(26, 26, 26, 0.08), 0 2px 6px -1px rgba(26, 26, 26, 0.04);
+        }
+
+        .info-mini-card {
+            background: #F8F9FA;
+            border: 1px solid #E5E7EB;
+            border-radius: 1rem;
+            padding: 0.7rem 0.9rem;
+        }
+
+        .cat-btn {
+            width: 75px; height: 75px; border-radius: 1.35rem;
+            display: flex; align-items: center; justify-content: center;
+            background: #FFFFFF; border: 1.5px solid #F1F5F9;
+            transition: all 0.2s; box-shadow: 0 4px 12px -3px rgba(26, 26, 26, 0.07);
+        }
+        .cat-btn.active {
+            background: linear-gradient(135deg, #FF8F1F 0%, #FF7A00 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 8px 16px -4px rgba(255, 122, 0, 0.38);
+        }
+        .cat-btn i { font-size: 1.5rem; }
+        .cat-label { font-size: 10px; font-weight: 700; margin-top: 5px; text-align: center; color: #1A1A1A; }
+        .cat-btn.active + .cat-label { color: #FF7A00; }
+
+        .header-scrolled .search-container {
+            opacity: 0; pointer-events: none; transform: translateY(-10px);
+            margin-bottom: 0; height: 0; overflow: hidden; transition: all 0.3s ease;
+        }
+
+        .checker-tab { color: #6b7280; transition: all 0.2s; }
+        .checker-tab.active {
+            background: linear-gradient(135deg, #FF8F1F 0%, #FF7A00 100%);
+            color: white;
+            box-shadow: 0 4px 10px -2px rgba(255, 122, 0, 0.32);
+        }
+        .checker-content { display: none; }
+        .checker-content.active { display: block; animation: fadeIn 0.3s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Product Details Slide-In Page */
+        #product-details-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #FFF7ED; z-index: 100;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            padding-bottom: 120px;
+        }
+        #product-details-page.active,
+        #order-history-page.active {
+            transform: translateX(0);
+        }
+
+        #order-history-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #FFF7ED; z-index: 105;
+            transform: translateX(100%);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            padding-bottom: 48px;
+        }
+
+        .tg-bubble {
+            background: #17212b;
+            border: 1px solid #243242;
+            border-radius: 1.1rem;
+            color: #f1f5f9;
+        }
+
+        .page-section { display: none; }
+        .page-section.active { display: block; animation: fadeIn 0.2s ease-out; }
+
+        .nav-item.active .nav-icon-wrap {
+            background-color: #FFF7ED;
+            color: #FF7A00;
+        }
+        .nav-item.active .nav-label {
+            color: #FF7A00;
+            font-weight: 700;
+        }
+
+        /* Animated Order Success Modal */
+        @keyframes modalBackdropIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes modalPopBounce {
+            0% { opacity: 0; transform: scale(0.72) translateY(18px); }
+            65% { opacity: 1; transform: scale(1.04) translateY(-2px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes ringRipple {
+            0% { transform: scale(0.7); opacity: 0.75; }
+            100% { transform: scale(1.65); opacity: 0; }
+        }
+        @keyframes drawCircle {
+            from { stroke-dashoffset: 166; }
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes drawCheck {
+            from { stroke-dashoffset: 48; }
+            to { stroke-dashoffset: 0; }
+        }
+        @keyframes confettiFly {
+            0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+            75% { opacity: 1; }
+            100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(1.1) rotate(160deg); }
+        }
+
+        #order-success-modal.show {
+            display: flex;
+            animation: modalBackdropIn 0.22s ease-out forwards;
+        }
+        #order-success-modal.show .success-card {
+            animation: modalPopBounce 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #order-success-modal.show .success-ripple {
+            animation: ringRipple 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.15s infinite;
+        }
+        #order-success-modal.show .check-circle {
+            stroke-dasharray: 166;
+            stroke-dashoffset: 166;
+            animation: drawCircle 0.52s cubic-bezier(0.65, 0, 0.45, 1) 0.1s forwards;
+        }
+        #order-success-modal.show .check-mark {
+            stroke-dasharray: 48;
+            stroke-dashoffset: 48;
+            animation: drawCheck 0.34s cubic-bezier(0.65, 0, 0.45, 1) 0.48s forwards;
+        }
+        #order-success-modal.show .confetti-dot {
+            animation: confettiFly 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.28s forwards;
+        }
+        .brand-wordmark {
+            background: linear-gradient(90deg, #0f172a 0%, #b45309 55%, #ea580c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        body.dark-mode .brand-wordmark {
+            background: linear-gradient(90deg, #fef3c7 0%, #fbbf24 55%, #f97316 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="text-slate-800 select-none">
+
+<!-- ==================== 1. STANDALONE USER PANEL APP ==================== -->
+<div id="user-panel-app" class="pb-24">
+<div class="max-w-md mx-auto min-h-screen relative">
+
+    <!-- STICKY HEADER (PURE USER UI) -->
+    <header id="main-header" class="sticky top-0 z-40 bg-[#FFF7ED] px-4 pt-2.5 pb-2.5 border-b border-orange-200/70 transition-all duration-300">
+        <!-- Brand Strip (Matched to Screenshot) -->
+        <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-orange-200/50">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-full overflow-hidden bg-[#050505] shrink-0 shadow-md">
+                    <img src="elite_access_badge.png" alt="ELITE ACCESS Logo" class="w-full h-full object-cover">
+                </div>
+                <div class="leading-none">
+                    <div class="text-[17px] font-black italic tracking-tight">
+                        <span class="brand-elite-text text-[#1A1A1A]">ELITE</span>
+                        <span class="text-[#FF7A00]">ACCESS</span>
+                    </div>
+                    <div class="text-[11px] font-semibold text-slate-500 mt-0.5">Digital Store</div>
+                </div>
+            </div>
+            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#22C55E]/15 text-[#15803D] border border-[#22C55E]/30">
+                <i class="fa-solid fa-shield-halved text-[#22C55E]"></i> TRUSTED
+            </span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+            <!-- User Avatar & Greeting -->
+            <button onclick="switchPage('profile')" class="flex items-center gap-2.5 text-left active:opacity-80">
+                <div class="w-10 h-10 rounded-full p-0.5 border-2 border-[#FF7A00] bg-white overflow-hidden shrink-0 shadow-sm">
+                    <img id="header-user-avatar" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Felix" alt="User Avatar" class="w-full h-full object-cover rounded-full bg-amber-50">
+                </div>
+                <div class="leading-tight">
+                    <div class="text-[11px] text-slate-500 font-medium">Welcome back,</div>
+                    <div id="header-user-name" class="text-[13px] font-extrabold text-[#1A1A1A] tracking-tight">모 CRAZY</div>
+                </div>
+            </button>
+
+            <!-- Wallet Pill & Notification Bell -->
+            <div class="flex items-center gap-2">
+                <div onclick="switchPage('deposit')" class="btn-teal rounded-full pl-2.5 pr-1.5 py-1 flex items-center gap-2 shadow-sm cursor-pointer">
+                    <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-wallet"></i>
+                    </span>
+                    <span id="header-balance" class="text-[13px] font-extrabold tracking-tight">৳ 11.83</span>
+                    <span class="w-5 h-5 rounded-full bg-white text-[#FF7A00] flex items-center justify-center text-[10px] font-bold shadow-sm">
+                        <i class="fa-solid fa-plus"></i>
+                    </span>
+                </div>
+
+                <button onclick="openOrderHistoryPage()" class="w-10 h-10 rounded-2xl bg-white border border-orange-200/70 flex items-center justify-center text-[#FF7A00] shadow-sm active:scale-95 transition" title="Order History">
+                    <i class="fa-solid fa-receipt text-base"></i>
+                </button>
+
+                <button onclick="toggleNotifications(true)" class="relative w-10 h-10 rounded-2xl bg-white border border-orange-200/70 flex items-center justify-center text-[#1A1A1A] shadow-sm active:scale-95 transition">
+                    <i class="fa-regular fa-bell text-base"></i>
+                    <span id="notif-badge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EF4444] text-white text-[10px] font-bold flex items-center justify-center shadow">14</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Collapsible Search Bar -->
+        <div id="search-wrapper" class="search-container mt-3 transition-all duration-300">
+            <div class="flex items-center bg-white rounded-2xl border border-orange-200/70 px-3.5 py-2.5 shadow-sm">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm mr-2.5"></i>
+                <input id="product-search" type="text" placeholder="Search products..." oninput="filterProducts()" class="w-full text-sm bg-transparent outline-none text-[#1A1A1A] placeholder:text-slate-400">
+                <button onclick="cycleCategory()" class="w-7 h-7 rounded-xl bg-[#FFF7ED] text-[#FF7A00] flex items-center justify-center text-xs ml-2 active:scale-95">
+                    <i class="fa-solid fa-sliders"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT PAGES -->
+    <main class="px-4 pt-3">
+
+        <!-- 1. HOME PAGE -->
+        <section id="page-home" class="page-section active space-y-4">
+
+            <!-- Dynamic Maintenance / Ban Alert -->
+            <div id="shop-status-banner" class="hidden rounded-2xl bg-rose-500/15 border border-rose-400/50 px-4 py-3 text-xs font-bold text-rose-800 flex items-center gap-2.5">
+                <i class="fa-solid fa-triangle-exclamation text-rose-600 text-base shrink-0"></i>
+                <span id="shop-status-msg">Shop is currently under maintenance.</span>
+            </div>
+
+            <!-- Storefront Hero Banner -->
+            <div onclick="scrollToAllProducts()" class="rounded-3xl overflow-hidden shadow-lg cursor-pointer relative bg-[#050505] border border-[#FF7A00]/40 active:scale-[0.99] transition">
+                <img src="elite_access_banner.webp" alt="ELITE ACCESS Digital Store Banner" class="w-full h-auto block object-cover">
+            </div>
+
+            <!-- Top Selling Spotlight (Matched to Screenshot) -->
+            <div>
+                <div class="flex items-center justify-between mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-1 h-4 rounded-full bg-[#FF7A00]"></span>
+                        <h3 class="text-[15px] font-extrabold text-[#1A1A1A] tracking-tight">Top Selling</h3>
+                    </div>
+                    <button onclick="scrollToAllProducts()" class="text-xs font-bold text-[#FF7A00] flex items-center gap-1 active:opacity-75">
+                        View All <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    </button>
+                </div>
+
+                <div id="top-selling-card" class="card-elevated p-3.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div id="top-sell-icon-wrap" class="w-12 h-12 rounded-2xl bg-[#F8F9FA] border border-slate-100 flex items-center justify-center text-[#FF7A00] text-2xl shrink-0">
+                            <i class="fa-solid fa-envelope-open-text"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div id="top-sell-name" class="font-bold text-sm text-[#1A1A1A] truncate">Outlook.com — 36 mo</div>
+                            <div id="top-sell-sold" class="text-[11px] font-medium text-slate-500 mt-0.5">9,071 sold</div>
+                            <div id="top-sell-price" class="text-sm font-extrabold text-[#FF7A00] mt-0.5">৳0.29</div>
+                        </div>
+                    </div>
+                    <button id="top-sell-btn" onclick="openProductDetails('outlook-36')" class="btn-teal px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-cart-shopping"></i> Buy
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horizontal Category Scroller -->
+            <div class="flex items-start gap-3.5 overflow-x-auto no-scrollbar py-1">
+                <div onclick="selectCategory('all', this)" class="flex flex-col items-center shrink-0 cursor-pointer">
+                    <div class="cat-btn active"><i class="fa-solid fa-border-all"></i></div>
+                    <span class="cat-label">All Products</span>
+                </div>
+                <div onclick="selectCategory('email', this)" class="flex flex-col items-center shrink-0 cursor-pointer">
+                    <div class="cat-btn text-sky-500"><i class="fa-regular fa-envelope"></i></div>
+                    <span class="cat-label">Email</span>
+                </div>
+                <div onclick="selectCategory('proxy', this)" class="flex flex-col items-center shrink-0 cursor-pointer">
+                    <div class="cat-btn text-[#1A1A1A]"><i class="fa-solid fa-globe"></i></div>
+                    <span class="cat-label">Proxy Items</span>
+                </div>
+                <div onclick="selectCategory('vpn', this)" class="flex flex-col items-center shrink-0 cursor-pointer">
+                    <div class="cat-btn text-indigo-600"><i class="fa-solid fa-shield-halved"></i></div>
+                    <span class="cat-label">VPN Items</span>
+                </div>
+                <div onclick="selectCategory('social', this)" class="flex flex-col items-center shrink-0 cursor-pointer">
+                    <div class="cat-btn text-rose-500"><i class="fa-solid fa-hashtag"></i></div>
+                    <span class="cat-label">Social</span>
+                </div>
+            </div>
+
+            <!-- Catalog Section Heading (Matched to Screenshot) -->
+            <div class="flex items-center justify-between pt-1">
+                <div class="flex items-center gap-2">
+                    <span class="w-1 h-4 rounded-full bg-[#FF7A00]"></span>
+                    <h3 id="catalog-title" class="font-extrabold text-[15px] text-[#1A1A1A] tracking-tight">All Products</h3>
+                    <span id="catalog-count" class="text-[10px] font-bold text-slate-500 bg-[#F8F9FA] px-2 py-0.5 rounded-full border border-slate-200/80">8 items</span>
+                </div>
+                <button onclick="resetToAllProducts()" class="text-xs font-bold text-[#FF7A00] flex items-center gap-1 active:opacity-75">
+                    View All <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </button>
+            </div>
+
+            <!-- 2-Column Product Grid -->
+            <div id="product-grid" class="grid grid-cols-2 gap-3 pb-4"></div>
+        </section>
+
+        <!-- 2. NUMBER & MAIL PAGE -->
+        <section id="page-num-mail" class="page-section space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Number &amp; Mail</h2>
+                    <p id="nm-subtitle" class="text-xs text-slate-500">Temp numbers for SMS verification</p>
+                </div>
+                <div class="bg-[#e3f1f2] p-1 rounded-2xl flex items-center text-xs font-bold">
+                    <button id="nm-mode-sms" onclick="setNmMode('sms')" class="px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-sm">SMS</button>
+                    <button id="nm-mode-mail" onclick="setNmMode('mail')" class="px-3 py-1.5 rounded-xl text-slate-500">Mail</button>
+                </div>
+            </div>
+
+            <!-- Browse / My Orders Tabs -->
+            <div class="bg-[#e3f1f2] p-1 rounded-2xl grid grid-cols-2 text-xs font-bold">
+                <button id="nm-tab-browse" onclick="setNmTab('browse')" class="py-2 rounded-xl bg-white text-slate-900 shadow-sm">Browse</button>
+                <button id="nm-tab-orders" onclick="setNmTab('orders')" class="py-2 rounded-xl text-slate-500">My orders (<span id="nm-orders-count">1</span>)</button>
+            </div>
+
+            <div id="nm-browse-view" class="space-y-3">
+                <div class="flex items-center bg-white rounded-2xl border border-teal-200 px-3.5 py-2.5 shadow-sm">
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm mr-2.5"></i>
+                    <input id="sms-search" type="text" placeholder="Search WhatsApp, Telegram..." oninput="renderSmsServices()" class="w-full text-sm bg-transparent outline-none">
+                </div>
+
+                <!-- Popular Horizontal Strip -->
+                <div class="bg-white/80 rounded-3xl p-3 border border-teal-100">
+                    <div class="text-xs font-extrabold text-slate-700 mb-2">Popular</div>
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                        <button onclick="bookSmsNumber('WhatsApp', 16)" class="bg-white rounded-2xl p-2 border border-slate-100 shadow-sm active:scale-95">
+                            <div class="w-9 h-9 mx-auto rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center text-lg"><i class="fa-brands fa-whatsapp"></i></div>
+                            <div class="text-[10px] font-bold mt-1 truncate">WhatsApp</div>
+                        </button>
+                        <button onclick="bookSmsNumber('Telegram', 27)" class="bg-white rounded-2xl p-2 border border-slate-100 shadow-sm active:scale-95">
+                            <div class="w-9 h-9 mx-auto rounded-xl bg-sky-50 text-sky-500 flex items-center justify-center text-lg"><i class="fa-brands fa-telegram"></i></div>
+                            <div class="text-[10px] font-bold mt-1 truncate">Telegram</div>
+                        </button>
+                        <button onclick="bookSmsNumber('Facebook', 3.07)" class="bg-white rounded-2xl p-2 border border-slate-100 shadow-sm active:scale-95">
+                            <div class="w-9 h-9 mx-auto rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-brands fa-facebook"></i></div>
+                            <div class="text-[10px] font-bold mt-1 truncate">Facebook</div>
+                        </button>
+                        <button onclick="bookSmsNumber('Google', 8.2)" class="bg-white rounded-2xl p-2 border border-slate-100 shadow-sm active:scale-95">
+                            <div class="w-9 h-9 mx-auto rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center text-lg"><i class="fa-brands fa-google"></i></div>
+                            <div class="text-[10px] font-bold mt-1 truncate">Google</div>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="sms-service-list" class="space-y-2.5 pb-4"></div>
+            </div>
+
+            <div id="nm-orders-view" class="hidden space-y-2.5 pb-4"></div>
+        </section>
+
+        <!-- 3. DEPOSIT PAGE -->
+        <section id="page-deposit" class="page-section space-y-4">
+            <div>
+                <h2 class="text-xl font-extrabold text-slate-900">Add Balance</h2>
+                <p class="text-xs text-slate-500">Fast top-up · Instant after payment</p>
+            </div>
+
+            <!-- Dark Highlight Card -->
+            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-[#1e494b] text-white p-5 shadow-md">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs uppercase tracking-wider text-teal-200 font-bold">Available Wallet</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-emerald-300">Auto-Credit</span>
+                </div>
+                <div id="deposit-current-balance" class="text-3xl font-extrabold mt-2">৳ 11.83</div>
+                <div class="text-xs text-slate-300 mt-1">Select a gateway and amount below to top up instantly.</div>
+            </div>
+
+            <div>
+                <div class="text-xs font-extrabold text-slate-500 tracking-wider uppercase mb-2">SUPPORTED METHODS</div>
+                <div class="grid grid-cols-4 gap-2.5">
+                    <button onclick="selectDepositMethod('bKash', this)" class="dep-method bg-white rounded-2xl p-3 border-2 border-amber-500 shadow-sm flex flex-col items-center gap-1">
+                        <span class="w-9 h-9 rounded-xl bg-pink-50 text-pink-600 flex items-center justify-center font-extrabold text-sm">bK</span>
+                        <span class="text-[11px] font-bold text-slate-800">bKash</span>
+                    </button>
+                    <button onclick="selectDepositMethod('Nagad', this)" class="dep-method bg-white rounded-2xl p-3 border border-slate-100 shadow-sm flex flex-col items-center gap-1">
+                        <span class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center font-extrabold text-sm">নগদ</span>
+                        <span class="text-[11px] font-bold text-slate-800">Nagad</span>
+                    </button>
+                    <button onclick="selectDepositMethod('Rocket', this)" class="dep-method bg-white rounded-2xl p-3 border border-slate-100 shadow-sm flex flex-col items-center gap-1">
+                        <span class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-extrabold text-sm">RK</span>
+                        <span class="text-[11px] font-bold text-slate-800">Rocket</span>
+                    </button>
+                    <button onclick="selectDepositMethod('Binance Pay', this)" class="dep-method bg-white rounded-2xl p-3 border border-slate-100 shadow-sm flex flex-col items-center gap-1">
+                        <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-base"><i class="fa-solid fa-coins"></i></span>
+                        <span class="text-[11px] font-bold text-slate-800">Binance</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="card-elevated p-3.5 space-y-1.5">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Send Money To (<span id="dep-method-label" class="text-orange-600">bKash</span>)</div>
+                <div class="flex items-center justify-between gap-2">
+                    <span id="dep-gateway-number" class="text-sm font-extrabold text-slate-900">01711-000143 (Personal)</span>
+                    <button onclick="copyGatewayNumber()" class="px-3 py-1.5 rounded-xl bg-amber-50 text-orange-700 text-[11px] font-extrabold active:scale-95">Copy</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="text-xs font-extrabold text-slate-500 tracking-wider uppercase mb-2">QUICK DEPOSIT</div>
+                <div class="grid grid-cols-4 gap-2 mb-3">
+                    <button onclick="setDepositAmount(100, this)" class="dep-amt bg-white border border-slate-200 rounded-2xl py-2.5 text-xs font-bold text-slate-800">৳ 100</button>
+                    <button onclick="setDepositAmount(200, this)" class="dep-amt btn-teal rounded-2xl py-2.5 text-xs font-bold">৳ 200</button>
+                    <button onclick="setDepositAmount(500, this)" class="dep-amt bg-white border border-slate-200 rounded-2xl py-2.5 text-xs font-bold text-slate-800">৳ 500</button>
+                    <button onclick="setDepositAmount(1000, this)" class="dep-amt bg-white border border-slate-200 rounded-2xl py-2.5 text-xs font-bold text-slate-800">৳ 1000</button>
+                </div>
+                <div class="space-y-2">
+                    <input id="deposit-input" type="number" value="200" min="10" class="w-full bg-white rounded-2xl border border-teal-200 px-4 py-3 text-sm font-bold outline-none" placeholder="Enter deposit amount (৳)">
+                    <input id="deposit-trx-input" type="text" class="w-full bg-white rounded-2xl border border-teal-200 px-4 py-3 text-xs font-mono uppercase outline-none" placeholder="Transaction ID / TrxID (e.g. BKH82910X)">
+                </div>
+            </div>
+
+            <button onclick="confirmDeposit()" class="btn-teal w-full py-3.5 rounded-3xl font-extrabold text-sm shadow-md flex items-center justify-center gap-2">
+                <i class="fa-solid fa-paper-plane"></i> Submit Deposit Request
+            </button>
+
+            <div class="space-y-2 pb-4">
+                <div class="text-[11px] font-extrabold text-slate-500 tracking-wider uppercase">MY DEPOSIT REQUESTS</div>
+                <div id="user-deposit-history" class="space-y-2"></div>
+            </div>
+        </section>
+
+        <!-- 4. MB CHECKER PAGE -->
+        <section id="page-mb" class="page-section space-y-4">
+            <div class="rounded-3xl p-4 text-white shadow-md flex items-center gap-3.5" style="background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);">
+                <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-extrabold leading-tight">MB Checker</h2>
+                    <p class="text-xs text-slate-300">Check remaining proxy traffic in seconds</p>
+                </div>
+            </div>
+
+            <!-- 4 Checker Tabs -->
+            <div class="bg-white rounded-2xl p-1.5 grid grid-cols-4 gap-1 shadow-sm border border-teal-100">
+                <button onclick="switchCheckerTab('tab-mb', this)" class="checker-tab active py-2 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-gauge"></i><span>MB Check</span>
+                </button>
+                <button onclick="switchCheckerTab('tab-outlook', this)" class="checker-tab py-2 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center gap-1">
+                    <i class="fa-regular fa-envelope"></i><span>Outlook Code</span>
+                </button>
+                <button onclick="switchCheckerTab('tab-gmail', this)" class="checker-tab py-2 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-m"></i><span>Gmail Code</span>
+                </button>
+                <button onclick="switchCheckerTab('tab-otp', this)" class="checker-tab py-2 px-1 rounded-xl text-[10px] font-bold flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-link"></i><span>OTP Mail</span>
+                </button>
+            </div>
+
+            <!-- Tab 1: MB Check -->
+            <div id="tab-mb" class="checker-content active space-y-3">
+                <div class="flex items-center gap-2 text-sm font-extrabold text-slate-800">
+                    <span class="w-5 h-5 rounded-full bg-amber-100 text-orange-700 text-xs flex items-center justify-center">1</span>
+                    Select provider
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button onclick="selectProvider(this)" class="provider-card bg-white rounded-2xl p-2.5 border-2 border-amber-500 flex items-center gap-2.5 text-left shadow-sm">
+                        <span class="w-9 h-9 rounded-xl bg-sky-100 text-sky-700 font-extrabold text-[10px] flex items-center justify-center shrink-0">H143</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold truncate">H143 Proxy</div>
+                            <div class="text-[10px] text-slate-400 truncate">Residential traffic</div>
+                        </div>
+                    </button>
+                    <button onclick="selectProvider(this)" class="provider-card bg-white rounded-2xl p-2.5 border border-slate-100 flex items-center gap-2.5 text-left shadow-sm">
+                        <span class="w-9 h-9 rounded-xl bg-blue-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">9</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold truncate">9Proxy</div>
+                            <div class="text-[10px] text-slate-400 truncate">User-pass usage</div>
+                        </div>
+                    </button>
+                    <button onclick="selectProvider(this)" class="provider-card bg-white rounded-2xl p-2.5 border border-slate-100 flex items-center gap-2.5 text-left shadow-sm">
+                        <span class="w-9 h-9 rounded-xl bg-orange-500 text-white font-extrabold text-xs flex items-center justify-center shrink-0">iR</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold truncate">Rapidproxy</div>
+                            <div class="text-[10px] text-slate-400 truncate">Rotating traffic</div>
+                        </div>
+                    </button>
+                    <button onclick="selectProvider(this)" class="provider-card bg-white rounded-2xl p-2.5 border border-slate-100 flex items-center gap-2.5 text-left shadow-sm">
+                        <span class="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 font-extrabold text-[10px] flex items-center justify-center shrink-0">HUB</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold truncate">HubProxy</div>
+                            <div class="text-[10px] text-slate-400 truncate">Sub-account MB</div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-between pt-1">
+                    <div class="flex items-center gap-2 text-sm font-extrabold text-slate-800">
+                        <span class="w-5 h-5 rounded-full bg-[#e3f1f2] text-[#4a8385] text-xs flex items-center justify-center">2</span>
+                        Paste proxies
+                    </div>
+                    <span id="proxy-count-label" class="text-xs font-bold text-slate-400">0 / 20</span>
+                </div>
+
+                <div class="bg-white rounded-3xl p-3 border border-teal-200 shadow-sm">
+                    <textarea id="proxy-textarea" rows="4" oninput="updateProxyCount()" placeholder="One proxy per line&#10;user:password&#10;server:port:user:password" class="w-full text-xs font-mono bg-transparent outline-none resize-none text-slate-700"></textarea>
+                    <div class="flex items-center justify-end gap-2 mt-2">
+                        <button onclick="pasteSampleProxy()" class="px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700">
+                            <i class="fa-regular fa-clipboard mr-1"></i> Paste
+                        </button>
+                        <button onclick="clearProxies()" class="px-3 py-1.5 rounded-xl bg-rose-50 text-xs font-bold text-rose-600">
+                            <i class="fa-solid fa-xmark mr-1"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="runMbCheck()" class="btn-teal w-full py-3.5 rounded-3xl font-extrabold text-sm shadow-md">
+                    Check Remaining MB
+                </button>
+                <div id="mb-results" class="space-y-2 pb-4"></div>
+            </div>
+
+            <!-- Tab 2, 3, 4 -->
+            <div id="tab-outlook" class="checker-content bg-white rounded-3xl p-4 border border-teal-100 space-y-3">
+                <div class="font-bold text-sm">Outlook / Hotmail Code Reader</div>
+                <input id="outlook-mail-input" type="text" placeholder="email:password or refresh_token" class="w-full bg-[#f0f7f8] rounded-2xl px-3.5 py-2.5 text-xs outline-none">
+                <button onclick="readMailCode('Outlook')" class="btn-teal w-full py-3 rounded-2xl text-xs font-bold">Fetch Verification Code</button>
+                <div id="outlook-code-out" class="text-xs font-semibold text-emerald-700"></div>
+            </div>
+
+            <div id="tab-gmail" class="checker-content bg-white rounded-3xl p-4 border border-teal-100 space-y-3">
+                <div class="font-bold text-sm">Gmail OTP Extractor</div>
+                <input id="gmail-mail-input" type="text" placeholder="Enter Gmail order token or email" class="w-full bg-[#f0f7f8] rounded-2xl px-3.5 py-2.5 text-xs outline-none">
+                <button onclick="readMailCode('Gmail')" class="btn-teal w-full py-3 rounded-2xl text-xs font-bold">Get Gmail Code</button>
+                <div id="gmail-code-out" class="text-xs font-semibold text-emerald-700"></div>
+            </div>
+
+            <div id="tab-otp" class="checker-content bg-white rounded-3xl p-4 border border-teal-100 space-y-3">
+                <div class="font-bold text-sm">OTP Mail Inbox</div>
+                <input id="otp-mail-input" type="text" placeholder="Paste temporary mail address" class="w-full bg-[#f0f7f8] rounded-2xl px-3.5 py-2.5 text-xs outline-none">
+                <button onclick="readMailCode('OTP Mail')" class="btn-teal w-full py-3 rounded-2xl text-xs font-bold">Check Inbox</button>
+                <div id="otp-code-out" class="text-xs font-semibold text-emerald-700"></div>
+            </div>
+        </section>
+
+        <!-- 5. PROFILE PAGE (CARD SYSTEM) -->
+        <section id="page-profile" class="page-section space-y-3.5 pb-6">
+
+            <!-- Card 1: Profile Identity Card -->
+            <div class="card-elevated p-4 bg-gradient-to-br from-white via-white to-[#edf7f8] flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-16 h-16 rounded-2xl p-0.5 border-2 border-amber-500 bg-white overflow-hidden shrink-0 shadow-sm">
+                        <img id="profile-avatar" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Felix" alt="Profile Avatar" class="w-full h-full object-cover rounded-xl bg-amber-50">
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span id="prof-card-name" class="font-extrabold text-base text-slate-900 truncate">모 CRAZY PANDA</span>
+                            <i id="prof-verified-icon" class="fa-solid fa-circle-check text-sky-500 text-sm shrink-0"></i>
+                        </div>
+                        <div id="prof-card-username" class="text-xs font-medium text-slate-500 truncate">@rasibhasan00009</div>
+                        <div class="inline-flex items-center gap-1.5 mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-bold text-orange-700">
+                            <i class="fa-solid fa-id-badge"></i> ID: <span id="prof-card-id">8888945037</span>
+                        </div>
+                    </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-xl bg-slate-900 text-amber-400 text-[10px] font-extrabold tracking-wide shrink-0">VIP</span>
+            </div>
+
+            <!-- Card 2: 3 Stats Cards -->
+            <div class="grid grid-cols-3 gap-2.5">
+                <div onclick="openMyOrdersModal()" class="card-elevated p-3 text-center cursor-pointer active:scale-95 transition">
+                    <div class="w-8 h-8 mx-auto mb-1.5 rounded-xl bg-amber-50 text-orange-600 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+                    <div id="stat-orders" class="text-lg font-extrabold text-slate-900">9</div>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Orders ▸</div>
+                </div>
+                <div class="card-elevated p-3 text-center">
+                    <div class="w-8 h-8 mx-auto mb-1.5 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div id="stat-spent" class="text-lg font-extrabold text-slate-900">153.17</div>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Spent TK</div>
+                </div>
+                <div class="card-elevated p-3 text-center">
+                    <div class="w-8 h-8 mx-auto mb-1.5 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-ban"></i>
+                    </div>
+                    <div id="stat-cancelled" class="text-lg font-extrabold text-slate-900">2</div>
+                    <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Cancelled</div>
+                </div>
+            </div>
+
+            <!-- Card 3: Preferences Card System (Theme & Currency Separate Cards) -->
+            <div class="space-y-2.5">
+                <div class="text-[11px] font-extrabold tracking-wider text-slate-500 uppercase px-1">PREFERENCES</div>
+
+                <!-- Theme Card -->
+                <div class="card-elevated p-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-100 text-orange-600 flex items-center justify-center text-base">
+                            <i id="theme-icon" class="fa-regular fa-sun"></i>
+                        </span>
+                        <div>
+                            <div class="text-sm font-extrabold text-slate-900">Theme</div>
+                            <div id="theme-subtitle" class="text-[11px] font-medium text-slate-500">Mint Light Mode</div>
+                        </div>
+                    </div>
+                    <button id="theme-toggle-btn" onclick="toggleThemeMode()" class="px-3.5 py-1.5 rounded-full bg-amber-100 text-orange-700 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition">
+                        <span id="theme-pill-label">Mint</span>
+                        <i class="fa-solid fa-repeat text-[10px]"></i>
+                    </button>
+                </div>
+
+                <!-- Currency Card -->
+                <div class="card-elevated p-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center text-base">
+                            <i class="fa-solid fa-coins"></i>
+                        </span>
+                        <div>
+                            <div class="text-sm font-extrabold text-slate-900">Currency</div>
+                            <div class="text-[11px] font-medium text-slate-500">Display prices in</div>
+                        </div>
+                    </div>
+                    <div class="bg-[#edf5f6] border border-[#d5e7ea] p-1 rounded-full flex text-xs font-extrabold">
+                        <button id="curr-bdt" onclick="setCurrency('BDT')" class="px-3 py-1 rounded-full btn-teal shadow-sm">BDT</button>
+                        <button id="curr-usdt" onclick="setCurrency('USDT')" class="px-3 py-1 rounded-full text-slate-600">USDT</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: Account Details Card System -->
+            <div class="card-elevated p-4 space-y-2.5">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[11px] font-extrabold tracking-wider text-slate-500 uppercase">ACCOUNT DETAILS</span>
+                    <span id="prof-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Verified</span>
+                </div>
+
+                <div class="info-mini-card flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 text-xs text-slate-500 font-semibold">
+                        <i class="fa-regular fa-user text-orange-500 w-4 text-center"></i>
+                        <span>Name</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-900">모 CRAZY PANDA</span>
+                </div>
+
+                <div class="info-mini-card flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 text-xs text-slate-500 font-semibold">
+                        <i class="fa-solid fa-at text-sky-500 w-4 text-center"></i>
+                        <span>Username</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-900">@rasibhasan00009</span>
+                </div>
+
+                <div class="info-mini-card flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 text-xs text-slate-500 font-semibold">
+                        <i class="fa-solid fa-fingerprint text-violet-500 w-4 text-center"></i>
+                        <span>Account ID</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-900">8888945037</span>
+                </div>
+
+                <div class="info-mini-card flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 text-xs text-slate-500 font-semibold">
+                        <i class="fa-solid fa-wallet text-emerald-500 w-4 text-center"></i>
+                        <span>Balance</span>
+                    </div>
+                    <span id="profile-balance" class="text-xs font-extrabold text-orange-600">৳ 11.83</span>
+                </div>
+
+                <div class="info-mini-card flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 text-xs text-slate-500 font-semibold">
+                        <i class="fa-regular fa-calendar text-amber-500 w-4 text-center"></i>
+                        <span>Joined At</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-900">Oct 6, 2026</span>
+                </div>
+            </div>
+
+            <button onclick="alert('Referral link copied! Share to earn 5% bonus.')" class="btn-teal w-full py-3.5 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2">
+                <i class="fa-solid fa-user-group"></i> Referral &amp; Earnings
+            </button>
+
+            <button onclick="openOrderHistoryPage()" class="card-elevated w-full p-3.5 flex items-center justify-between text-left active:scale-[0.98] transition">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center"><i class="fa-brands fa-telegram text-lg"></i></span>
+                    <div>
+                        <div class="text-sm font-extrabold">Order History &amp; Deliveries</div>
+                        <div class="text-[11px] text-slate-500">Download .CSV / .TXT &amp; Telegram receipts</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="prof-history-pill" class="px-2 py-0.5 rounded-full bg-amber-50 text-orange-700 text-[10px] font-extrabold">0</span>
+                    <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+                </div>
+            </button>
+
+            <button onclick="switchPage('mb')" class="card-elevated w-full p-3.5 flex items-center justify-between text-left active:scale-[0.98] transition">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-100 text-orange-600 flex items-center justify-center"><i class="fa-solid fa-gauge"></i></span>
+                    <div>
+                        <div class="text-sm font-extrabold">MB Checker</div>
+                        <div class="text-[11px] text-slate-500">Check remaining proxy traffic</div>
+                    </div>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+            </button>
+        </section>
+
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION BAR -->
+    <nav id="bottom-nav" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-orange-200/70 px-2 py-2 flex items-center justify-around z-50">
+        <button id="nav-home" onclick="switchPage('home')" class="nav-item active flex flex-col items-center gap-0.5 px-2 py-1">
+            <div class="nav-icon-wrap w-9 h-7 rounded-xl flex items-center justify-center text-slate-500 text-base">
+                <i class="fa-solid fa-house"></i>
+            </div>
+            <span class="nav-label text-[10px] font-semibold text-slate-500">Home</span>
+        </button>
+
+        <button id="nav-num-mail" onclick="switchPage('num-mail')" class="nav-item flex flex-col items-center gap-0.5 px-2 py-1">
+            <div class="nav-icon-wrap w-9 h-7 rounded-xl flex items-center justify-center text-slate-500 text-base">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+            </div>
+            <span class="nav-label text-[10px] font-semibold text-slate-500">Num &amp; Mail</span>
+        </button>
+
+        <button id="nav-deposit" onclick="switchPage('deposit')" class="nav-item -mt-7 flex flex-col items-center gap-1">
+            <div class="w-14 h-14 rounded-full btn-teal border-4 border-[#FFF7ED] shadow-lg flex items-center justify-center text-xl">
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+            <span class="nav-label text-[10px] font-bold text-[#FF7A00]">Deposit</span>
+        </button>
+
+        <button id="nav-mb" onclick="switchPage('mb')" class="nav-item flex flex-col items-center gap-0.5 px-2 py-1">
+            <div class="nav-icon-wrap w-9 h-7 rounded-xl flex items-center justify-center text-slate-500 text-base">
+                <i class="fa-solid fa-gauge"></i>
+            </div>
+            <span class="nav-label text-[10px] font-semibold text-slate-500">MB Check</span>
+        </button>
+
+        <button id="nav-profile" onclick="switchPage('profile')" class="nav-item flex flex-col items-center gap-0.5 px-2 py-1">
+            <div class="nav-icon-wrap w-9 h-7 rounded-xl flex items-center justify-center text-slate-500 text-base">
+                <i class="fa-regular fa-user"></i>
+            </div>
+            <span class="nav-label text-[10px] font-semibold text-slate-500">Profile</span>
+        </button>
+    </nav>
+
+</div>
+
+<!-- PRODUCT DETAILS SLIDE-IN PAGE -->
+<div id="product-details-page">
+    <div class="max-w-md mx-auto px-4 pt-3 space-y-3.5">
+
+        <!-- Breadcrumb / Back Row -->
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <button onclick="closeProductDetails()" class="bg-white border border-slate-200 px-3.5 py-2 rounded-2xl text-xs font-bold text-slate-800 shadow-sm flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <span id="detail-category-pill" class="px-3 py-1 rounded-full bg-amber-100 text-orange-700 text-xs font-bold">Email</span>
+            </div>
+            <button id="detail-fav-btn" onclick="toggleDetailFav()" class="w-10 h-10 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-400 shadow-sm active:scale-95">
+                <i class="fa-regular fa-heart"></i>
+            </button>
+        </div>
+
+        <!-- Product Banner -->
+        <div id="detail-banner" class="relative rounded-3xl h-44 bg-gradient-to-br from-[#e2f2f3] to-[#f4fbfb] border border-teal-100 shadow-sm flex flex-col items-center justify-center overflow-hidden">
+            <div id="detail-brand-icon" class="text-5xl text-orange-500 mb-1">
+                <i class="fa-solid fa-envelope-open-text"></i>
+            </div>
+            <div id="detail-brand-name" class="text-2xl font-extrabold text-orange-500 tracking-tight">Hotmail</div>
+            <div id="detail-stock-badge" class="absolute bottom-3 left-3 bg-slate-900/90 text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                9,972 in stock
+            </div>
+        </div>
+
+        <!-- Title & Price Card -->
+        <div class="card-elevated p-4 space-y-2.5">
+            <div>
+                <h1 id="detail-title" class="text-xl font-extrabold text-slate-900">Hotmail Trusted V1</h1>
+                <p id="detail-subtitle" class="text-xs text-slate-500">9972 pcs available</p>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+                <div>
+                    <div class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">UNIT PRICE</div>
+                    <div id="detail-unit-price" class="text-2xl font-extrabold text-orange-600">৳0.63</div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-regular fa-clock"></i> Instant
+                </span>
+            </div>
+            <div class="flex items-center gap-2.5 pt-1">
+                <span class="text-xs font-bold text-emerald-600 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> In stock
+                </span>
+                <span id="detail-sold-pill" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+                    🔥 6,541 sold
+                </span>
+            </div>
+        </div>
+
+        <!-- Quantity Selector -->
+        <div class="card-elevated p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="text-xs font-extrabold tracking-wider text-slate-800 uppercase border-l-4 border-amber-500 pl-2">QUANTITY</div>
+                <span id="detail-qty-hint" class="text-xs font-semibold text-slate-500">Max 9972 · ৳0.63/pc</span>
+            </div>
+
+            <div class="bg-[#dfeff0] rounded-2xl p-2 flex items-center justify-between">
+                <button onclick="changeQty(-1)" class="w-11 h-10 rounded-xl bg-white text-slate-800 font-extrabold text-lg flex items-center justify-center shadow-sm active:scale-95">-</button>
+                <span id="detail-qty-value" class="text-lg font-extrabold text-slate-900">1</span>
+                <button onclick="changeQty(1)" class="w-11 h-10 rounded-xl btn-teal font-extrabold text-lg flex items-center justify-center">+</button>
+            </div>
+
+            <div class="grid grid-cols-6 gap-1.5" id="qty-presets">
+                <button onclick="setQty(1)" class="qty-pill btn-teal py-2 rounded-xl text-xs font-bold">1</button>
+                <button onclick="setQty(5)" class="qty-pill bg-white border border-slate-200 py-2 rounded-xl text-xs font-bold text-slate-700">5</button>
+                <button onclick="setQty(10)" class="qty-pill bg-white border border-slate-200 py-2 rounded-xl text-xs font-bold text-slate-700">10</button>
+                <button onclick="setQty(25)" class="qty-pill bg-white border border-slate-200 py-2 rounded-xl text-xs font-bold text-slate-700">25</button>
+                <button onclick="setQty(50)" class="qty-pill bg-white border border-slate-200 py-2 rounded-xl text-xs font-bold text-slate-700">50</button>
+                <button onclick="setQty(100)" class="qty-pill bg-white border border-slate-200 py-2 rounded-xl text-xs font-bold text-slate-700">100</button>
+            </div>
+        </div>
+
+        <!-- File Format Selector -->
+        <div class="card-elevated p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <div class="text-xs font-extrabold tracking-wider text-slate-800 uppercase border-l-4 border-amber-500 pl-2">FILE FORMAT</div>
+                <span class="text-xs text-slate-400 font-semibold">optional</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button id="fmt-txt" onclick="selectFileFormat('txt')" class="relative rounded-2xl p-3 border-2 border-amber-500 bg-amber-50/40 flex items-center gap-2.5 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base shrink-0">
+                        <i class="fa-regular fa-file-lines"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-900">TXT file</div>
+                        <div class="text-[10px] text-slate-500 leading-tight">One account per line</div>
+                    </div>
+                </button>
+
+                <button id="fmt-csv" onclick="selectFileFormat('csv')" class="relative rounded-2xl p-3 border border-slate-200 bg-white flex items-center gap-2.5 text-left">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0">
+                        <i class="fa-solid fa-file-excel"></i>
+                    </span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-slate-900">Excel / CSV</div>
+                        <div class="text-[10px] text-slate-500 leading-tight">Opens in Excel / Sheets</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Product Details Box -->
+        <div class="card-elevated p-4 space-y-3">
+            <div class="text-xs font-extrabold tracking-wider text-slate-800 uppercase border-l-4 border-amber-500 pl-2">PRODUCT DETAILS</div>
+            <div class="bg-[#eef6f7] rounded-2xl p-3 space-y-2.5 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-600 font-medium"><i class="fa-solid fa-bolt text-amber-500 mr-2"></i>Delivery</span>
+                    <span class="font-bold text-slate-900">Instant (Telegram / App)</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-600 font-medium"><i class="fa-solid fa-box text-orange-500 mr-2"></i>Stock</span>
+                    <span id="detail-info-stock" class="font-bold text-slate-900">9,972 pcs</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-slate-600 font-medium"><i class="fa-solid fa-fire text-orange-500 mr-2"></i>Sold</span>
+                    <span id="detail-info-sold" class="font-bold text-slate-900">6,541</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary Box -->
+        <div class="card-elevated p-4 space-y-2.5 text-xs">
+            <div class="text-xs font-extrabold tracking-wider text-slate-800 uppercase border-l-4 border-amber-500 pl-2 mb-2">ORDER SUMMARY</div>
+            <div class="flex justify-between text-slate-500"><span>Unit price</span><span id="sum-unit" class="font-bold text-slate-800">৳0.63</span></div>
+            <div class="flex justify-between text-slate-500"><span>Quantity</span><span id="sum-qty" class="font-bold text-slate-800">1 pcs</span></div>
+            <div class="flex justify-between text-slate-500 pb-2 border-b border-dashed border-slate-200"><span>Subtotal</span><span id="sum-sub" class="font-bold text-slate-800">৳0.63</span></div>
+            <div class="flex justify-between items-center pt-1">
+                <div>
+                    <div class="font-extrabold text-sm text-slate-900">Total</div>
+                    <div class="text-[10px] text-slate-400">Delivered right after you buy</div>
+                </div>
+                <div id="sum-total" class="text-xl font-extrabold text-orange-600">৳0.63</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Sticky Payment Bar -->
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-teal-200/70 px-4 py-3 flex items-center justify-between z-[110]">
+        <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase">Total</div>
+            <div id="sticky-total" class="text-2xl font-extrabold text-orange-600">৳0.63</div>
+        </div>
+        <button onclick="placeOrder()" class="btn-teal px-8 py-3.5 rounded-3xl font-extrabold text-sm">
+            Buy Now
+        </button>
+    </div>
+</div>
+
+</div><!-- end #user-panel-app -->
+
+<!-- DEDICATED ORDER HISTORY & TELEGRAM DELIVERY PAGE -->
+<div id="order-history-page">
+    <div class="max-w-md mx-auto px-4 pt-3 space-y-3.5">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <button onclick="closeOrderHistoryPage()" class="bg-white border border-slate-200 px-3.5 py-2 rounded-2xl text-xs font-bold text-slate-800 shadow-sm flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900 leading-tight">Order History</h2>
+                    <p class="text-[10px] text-slate-500 font-semibold">Instant CSV/TXT &amp; Telegram Delivery</p>
+                </div>
+            </div>
+            <span id="tg-sync-pill" class="px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-extrabold flex items-center gap-1">
+                <i class="fa-brands fa-telegram"></i> Bot Sync
+            </span>
+        </div>
+
+        <div class="bg-white p-1 rounded-2xl border border-teal-200/80 grid grid-cols-3 gap-1 text-xs font-bold shadow-sm">
+            <button onclick="setOrderHistoryFilter('all')" id="oh-tab-all" class="py-2 rounded-xl btn-teal font-extrabold">All</button>
+            <button onclick="setOrderHistoryFilter('purchases')" id="oh-tab-purchases" class="py-2 rounded-xl text-slate-600">Purchases</button>
+            <button onclick="setOrderHistoryFilter('payments')" id="oh-tab-payments" class="py-2 rounded-xl text-slate-600">Payments</button>
+        </div>
+
+        <div id="order-history-feed" class="space-y-3 pb-6"></div>
+    </div>
+</div>
+
+<!-- FILE PREVIEW MODAL -->
+<div id="file-preview-modal" onclick="if(event.target===this) closeFilePreviewModal()" class="hidden fixed inset-0 z-[135] bg-slate-900/60 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-md bg-white rounded-t-3xl p-5 space-y-3 max-h-[80vh] flex flex-col">
+        <div class="flex items-center justify-between">
+            <div class="min-w-0">
+                <h3 id="fp-filename" class="font-extrabold text-sm text-slate-900 truncate">delivery.csv</h3>
+                <p id="fp-meta" class="text-[10px] text-slate-500 font-semibold">CSV · Instant Delivery</p>
+            </div>
+            <button onclick="closeFilePreviewModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <pre id="fp-content" class="flex-1 overflow-y-auto bg-slate-900 text-emerald-300 font-mono text-[11px] p-3.5 rounded-2xl whitespace-pre-wrap break-all"></pre>
+        <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyPreviewContent()" class="py-3 rounded-2xl bg-[#e3f1f2] text-[#3f7577] font-extrabold text-xs flex items-center justify-center gap-1.5">
+                <i class="fa-regular fa-copy"></i> Copy All
+            </button>
+            <button onclick="sharePreviewContent()" class="btn-teal py-3 rounded-2xl font-extrabold text-xs flex items-center justify-center gap-1.5">
+                <i class="fa-brands fa-telegram"></i> Send / Save File
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- NOTIFICATIONS MODAL -->
+<div id="notif-modal" onclick="if(event.target===this) toggleNotifications(false)" class="hidden fixed inset-0 z-[120] bg-slate-900/40 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-md bg-white rounded-t-3xl p-5 space-y-3 max-h-[70vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+            <h3 id="notif-modal-title" class="font-extrabold text-base text-slate-900">Notifications</h3>
+            <button onclick="toggleNotifications(false)" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="notif-list" class="space-y-2 text-xs"></div>
+    </div>
+</div>
+
+<!-- ANIMATED ORDER SUCCESS MODAL -->
+<div id="order-success-modal" onclick="if(event.target===this) closeOrderSuccessModal()" class="hidden fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-sm items-center justify-center px-5">
+    <div class="success-card w-full max-w-sm bg-white rounded-[28px] p-6 shadow-2xl border border-teal-100 text-center relative overflow-hidden">
+        <!-- Animated Checkmark & Confetti -->
+        <div class="relative w-24 h-24 mx-auto flex items-center justify-center mb-3">
+            <span class="success-ripple absolute inset-2 rounded-full bg-emerald-400/35"></span>
+            <span class="confetti-dot absolute w-2.5 h-2.5 rounded-full bg-emerald-400" style="--tx:-52px; --ty:-38px;"></span>
+            <span class="confetti-dot absolute w-2 h-2 rounded-full bg-amber-400" style="--tx:54px; --ty:-34px;"></span>
+            <span class="confetti-dot absolute w-2.5 h-2.5 rounded-sm bg-sky-400" style="--tx:-58px; --ty:24px;"></span>
+            <span class="confetti-dot absolute w-2 h-2 rounded-sm bg-rose-400" style="--tx:56px; --ty:28px;"></span>
+            <span class="confetti-dot absolute w-2 h-2 rounded-full bg-[#5f9ea0]" style="--tx:0px; --ty:-58px;"></span>
+            <span class="confetti-dot absolute w-2 h-2 rounded-full bg-violet-400" style="--tx:-32px; --ty:52px;"></span>
+            <span class="confetti-dot absolute w-2 h-2 rounded-full bg-orange-400" style="--tx:34px; --ty:50px;"></span>
+
+            <svg class="w-20 h-20 relative z-10" viewBox="0 0 56 56">
+                <circle class="check-circle" cx="28" cy="28" r="24" fill="#ecfdf5" stroke="#10b981" stroke-width="3.2" stroke-linecap="round"/>
+                <path class="check-mark" fill="none" stroke="#059669" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" d="M17 29l7.2 7.2L39 21"/>
+            </svg>
+        </div>
+
+        <h3 class="text-lg font-extrabold text-slate-900">Purchase Successful!</h3>
+        <p id="os-tg-subtitle" class="text-xs text-slate-500 mt-1">Delivery file generated &amp; saved to Order History.</p>
+
+        <div class="mt-4 tg-bubble p-3.5 text-xs space-y-2 text-left">
+            <div class="flex items-center gap-2.5 pb-2 border-b border-slate-700/80">
+                <span class="w-9 h-9 rounded-full bg-sky-500 text-white flex items-center justify-center text-sm shrink-0">
+                    <i class="fa-solid fa-file-lines"></i>
+                </span>
+                <div class="min-w-0">
+                    <div id="os-filename" class="font-bold text-white truncate">delivery_1796196833.csv</div>
+                    <div id="os-filesize" class="text-[10px] text-slate-400">507 B CSV</div>
+                </div>
+            </div>
+            <div class="space-y-1 text-[11px] text-slate-200">
+                <div>✅ <b>Purchase Successful!</b></div>
+                <div>📦 Product: <b id="os-product" class="text-white">Hotmail Trusted V1</b></div>
+                <div>🔢 Qty: <b id="os-qty-fmt" class="text-white">1 pcs</b></div>
+                <div>💰 Cost: <b id="os-total" class="text-amber-400">৳0.63</b></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mt-4">
+            <button id="os-copy-btn" onclick="copyOrderPayload()" class="py-2.5 rounded-2xl bg-[#e3f1f2] text-[#3f7577] font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <i class="fa-regular fa-copy"></i> Copy File
+            </button>
+            <button onclick="shareCurrentOrderFile()" class="py-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-700 font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <i class="fa-brands fa-telegram"></i> Share File
+            </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-2">
+            <button onclick="closeOrderSuccessModal(); openOrderHistoryPage();" class="py-2.5 rounded-2xl bg-slate-100 text-slate-800 font-extrabold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-receipt"></i> Order History
+            </button>
+            <button onclick="closeOrderSuccessModal()" class="btn-teal py-2.5 rounded-2xl font-extrabold text-xs shadow-md flex items-center justify-center gap-1.5">
+                Done <i class="fa-solid fa-check"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const DEFAULT_STORE = {
+        version: 2,
+        banner: {
+            badge: 'Instant Add Balance',
+            title: 'ELITE ACCESS',
+            subtitle: 'Verified mails, OTP numbers & instant delivery'
+        },
+        settings: {
+            usdRate: 120,
+            maintenanceMode: false,
+            maintenanceMessage: 'Shop is under scheduled maintenance. Back shortly!',
+            adminPinEnabled: false,
+            adminPin: '1234',
+            telegramBotToken: '',
+            telegramChatId: '8888945037',
+            gateways: {
+                'bKash': '01711-000143 (Personal)',
+                'Nagad': '01811-000143 (Personal)',
+                'Rocket': '01911-0001437 (DBBL)',
+                'Binance Pay': 'Pay ID: 482910442 (USDT)'
+            }
+        },
+        products: [
+            { id: 'hotmail-v1', name: 'Hotmail Trusted V1', brand: 'Hotmail', category: 'email', catLabel: 'Email', price: 0.63, oldPrice: null, discount: '', stock: 9972, sold: 6541, badge: 'IMAP / POP3 Ready', icon: 'fa-solid fa-envelope-open-text', color: 'text-orange-500', bg: 'from-teal-50 to-orange-50', active: true, sampleFormat: 'hotmail_v1@fastmail.shop:FmS#8492!' },
+            { id: 'outlook-36', name: 'Outlook.com — 36 mo', brand: 'Outlook', category: 'email', catLabel: 'Email', price: 0.29, oldPrice: null, discount: '', stock: 38420, sold: 9071, badge: '36 mo', icon: 'fa-solid fa-envelope', color: 'text-sky-600', bg: 'from-teal-50 to-sky-50', active: true, sampleFormat: 'outlook_36@outlook.com:Out#9921!' },
+            { id: 'gmail-otp', name: 'Gmail OTP – Linkedin V2', brand: 'Gmail OTP', category: 'email', catLabel: 'Email', price: 6.00, oldPrice: null, discount: '', stock: 19120, sold: 4210, badge: 'Verified', icon: 'fa-brands fa-linkedin', color: 'text-blue-700', bg: 'from-teal-50 to-blue-50', active: true, sampleFormat: 'gmail_otp@gmail.com:GmL#4102!' },
+            { id: 'hotmail-std', name: 'Hotmail Trusted', brand: 'Hotmail', category: 'email', catLabel: 'Email', price: 0.76, oldPrice: null, discount: '', stock: 50240, sold: 4320, badge: 'Standard - 36 mo', icon: 'fa-solid fa-envelope-open', color: 'text-orange-500', bg: 'from-teal-50 to-amber-50', active: true, sampleFormat: 'trusted_mail@hotmail.com:Trs#5581!' },
+            { id: 'meta-ai', name: 'number meta ai', brand: 'Meta AI', category: 'social', catLabel: 'Social', price: 0.70, oldPrice: 1.00, discount: '-30%', stock: 926, sold: 27257, badge: 'Ends in 2d 9h', icon: 'fa-solid fa-infinity', color: 'text-indigo-600', bg: 'from-emerald-50 to-sky-50', active: true, sampleFormat: '+1-415-890-4412 | OTP: 882190' },
+            { id: 'otp-fb', name: 'number otp facebook', brand: 'OTP FB', category: 'social', catLabel: 'Social', price: 1.99, oldPrice: null, discount: '', stock: 51, sold: 736, badge: 'OTP Validity: 6h', icon: 'fa-brands fa-facebook', color: 'text-blue-600', bg: 'from-lime-50 to-emerald-50', active: true, sampleFormat: '+880-1711-889120 | OTP: 492011' },
+            { id: 'proxy-5gb', name: 'Residential Proxy 5GB', brand: 'H143 Proxy', category: 'proxy', catLabel: 'Proxy Items', price: 45.00, oldPrice: null, discount: '', stock: 1240, sold: 1840, badge: 'SOCKS5 / HTTP', icon: 'fa-solid fa-globe', color: 'text-emerald-600', bg: 'from-teal-50 to-emerald-50', active: true, sampleFormat: 'geo.h143proxy.io:9001:user01:pass891' },
+            { id: 'vpn-pro', name: 'Premium VPN 12-Mo', brand: 'VPN Pro', category: 'vpn', catLabel: 'VPN Items', price: 32.00, oldPrice: null, discount: '', stock: 680, sold: 945, badge: 'Multi Device', icon: 'fa-solid fa-shield-halved', color: 'text-violet-600', bg: 'from-teal-50 to-violet-50', active: true, sampleFormat: 'VPN-KEY-8812-FM99-PRO2026' }
+        ],
+        users: [
+            { id: 'u1', accountId: '8888945037', name: '모 CRAZY PANDA', username: '@rasibhasan00009', balance: 11.83, ordersCount: 9, spent: 153.17, cancelled: 2, verified: true, banned: false, joinedAt: 'Oct 6, 2026', isCurrent: true },
+            { id: 'u2', accountId: '8888945112', name: 'Arif Rahman', username: '@arif_otp', balance: 420.50, ordersCount: 24, spent: 1280.00, cancelled: 1, verified: true, banned: false, joinedAt: 'Sep 19, 2026', isCurrent: false },
+            { id: 'u3', accountId: '8888945208', name: 'Tanvir Ahmed', username: '@tanvir_dev', balance: 89.20, ordersCount: 5, spent: 210.40, cancelled: 0, verified: false, banned: false, joinedAt: 'Nov 2, 2026', isCurrent: false }
+        ],
+        orders: [
+            { id: '#FM-1041', productId: 'hotmail-v1', product: 'Hotmail Trusted V1', user: '@rasibhasan00009', qty: 10, fmt: 'Excel / CSV', total: 6.30, status: 'Delivered', time: 'Today, 10:42 AM', payload: 'hotmail_v1@fastmail.shop:FmS#8492!' },
+            { id: '#FM-1040', productId: 'outlook-36', product: 'Outlook.com — 36 mo', user: '@tanvir_dev', qty: 50, fmt: 'TXT', total: 14.50, status: 'Delivered', time: 'Today, 09:15 AM', payload: 'outlook_36@outlook.com:Out#9921!' },
+            { id: '#FM-1039', productId: 'proxy-5gb', product: 'Residential Proxy 5GB', user: '@arif_otp', qty: 1, fmt: 'TXT', total: 45.00, status: 'Pending', time: 'Yesterday', payload: 'geo.h143proxy.io:9001:user01:pass891' }
+        ],
+        deposits: [
+            { id: 'dep1', user: '@rasibhasan00009', method: 'bKash', trx: 'BKH94K201P', amount: 200, status: 'Pending', time: 'Just now' },
+            { id: 'dep2', user: '@arif_otp', method: 'Nagad', trx: 'NGD7182QX9', amount: 500, status: 'Pending', time: '12m ago' }
+        ],
+        notifications: [
+            { id: 'n1', title: 'Restock Alert: Hotmail Trusted V1', body: '9,972 fresh accounts added with instant TXT/CSV export.', time: '10m ago', unread: true },
+            { id: 'n2', title: 'Flash Promo -30%', body: 'number meta ai is now ৳0.70 for the next 2d 9h.', time: '1h ago', unread: true }
+        ],
+        smsServices: [
+            { name: 'WhatsApp', price: '৳16–10293', avail: '23,914,026 avail', icon: 'fa-brands fa-whatsapp', color: 'text-emerald-500 bg-emerald-50', basePrice: 16 },
+            { name: 'Telegram', price: '৳27–4117', avail: '22,473,708 avail', icon: 'fa-brands fa-telegram', color: 'text-sky-500 bg-sky-50', basePrice: 27 },
+            { name: 'Facebook', price: '৳3.07–710', avail: '18,390,120 avail', icon: 'fa-brands fa-facebook', color: 'text-blue-600 bg-blue-50', basePrice: 3.07 },
+            { name: 'Instagram', price: '৳4.50–620', avail: '14,820,410 avail', icon: 'fa-brands fa-instagram', color: 'text-pink-600 bg-pink-50', basePrice: 4.50 },
+            { name: 'Google, YouTube', price: '৳8.20–940', avail: '19,410,550 avail', icon: 'fa-brands fa-google', color: 'text-rose-500 bg-rose-50', basePrice: 8.20 }
+        ],
+        smsOrders: [
+            { service: 'WhatsApp', number: '+880 1744-918204', code: '492-810', status: 'Received' }
+        ]
+    };
+
+    let store = JSON.parse(JSON.stringify(DEFAULT_STORE));
+    let currentCategory = 'all';
+    let currentPage = 'home';
+    let currency = 'BDT';
+    let selectedProduct = null;
+    let currentQty = 1;
+    let selectedFormat = 'txt';
+    let selectedDepositMethodName = 'bKash';
+    let favorites = new Set();
+    let isDarkMode = false;
+    let lastOrderSample = '';
+
+    function loadStore() {
+        let raw = '';
+        if (window.AndroidBridge && window.AndroidBridge.loadStoreState) {
+            raw = window.AndroidBridge.loadStoreState();
+        } else {
+            raw = localStorage.getItem('voltmail_shared_store') || '';
+        }
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.products && parsed.users) {
+                    if (parsed.banner && parsed.banner.title === 'Fast Mail Shop') {
+                        parsed.banner.title = 'ELITE ACCESS';
+                    }
+                    store = parsed;
+                    return;
+                }
+            } catch (e) {}
+        }
+        store = JSON.parse(JSON.stringify(DEFAULT_STORE));
+        saveStore();
+    }
+
+    function saveStore() {
+        const json = JSON.stringify(store);
+        if (window.AndroidBridge && window.AndroidBridge.saveStoreState) {
+            window.AndroidBridge.saveStoreState(json);
+        } else {
+            localStorage.setItem('voltmail_shared_store', json);
+        }
+    }
+
+    function currentUser() {
+        return store.users.find(u => u.isCurrent) || store.users[0];
+    }
+
+    function shortCount(n) {
+        if (n >= 1000) return (n >= 10000 ? Math.round(n / 1000) : (n / 1000).toFixed(1).replace(/\.0$/, '')) + 'k';
+        return String(n);
+    }
+
+    window.reloadFromStore = function() {
+        loadStore();
+        updateWalletUI();
+    };
+
+    function fmtMoney(bdt) {
+        const rate = (store.settings && store.settings.usdRate) ? store.settings.usdRate : 120;
+        if (currency === 'USDT') {
+            return '$' + (bdt / rate).toFixed(3);
+        }
+        return '৳' + Number(bdt).toFixed(2);
+    }
+
+    function updateWalletUI() {
+        const me = currentUser();
+        const rate = (store.settings && store.settings.usdRate) ? store.settings.usdRate : 120;
+        const formatted = currency === 'USDT' ? ('$' + (me.balance / rate).toFixed(2)) : ('৳ ' + me.balance.toFixed(2));
+        document.getElementById('header-balance').textContent = formatted;
+        document.getElementById('deposit-current-balance').textContent = formatted;
+        document.getElementById('profile-balance').textContent = formatted;
+
+        document.getElementById('stat-orders').textContent = me.ordersCount || 0;
+        document.getElementById('stat-spent').textContent = Number(me.spent || 0).toFixed(2);
+        document.getElementById('stat-cancelled').textContent = me.cancelled || 0;
+
+        document.getElementById('prof-card-name').textContent = me.name;
+        document.getElementById('prof-card-username').textContent = me.username;
+        document.getElementById('prof-card-id').textContent = me.accountId;
+        const headerNameEl = document.getElementById('header-user-name');
+        if (headerNameEl) headerNameEl.textContent = me.name;
+        if (me.avatarUrl) {
+            const hAv = document.getElementById('header-user-avatar');
+            const pAv = document.getElementById('profile-avatar');
+            if (hAv) hAv.src = me.avatarUrl;
+            if (pAv) pAv.src = me.avatarUrl;
+        }
+        document.getElementById('prof-verified-icon').classList.toggle('hidden', !me.verified);
+        document.getElementById('prof-status-badge').textContent = me.banned ? 'Suspended' : (me.verified ? 'Verified' : 'Standard');
+        document.getElementById('prof-status-badge').className = me.banned
+            ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700'
+            : (me.verified ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700' : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600');
+
+        const bBadge = document.getElementById('banner-badge');
+        if (bBadge) bBadge.innerHTML = `<i class="fa-solid fa-crown text-amber-300"></i> ${store.banner.badge || 'Instant Add Balance'}`;
+        const bTitle = document.getElementById('banner-title');
+        if (bTitle) bTitle.textContent = store.banner.title || 'ELITE ACCESS';
+        const bSub = document.getElementById('banner-subtitle');
+        if (bSub) bSub.textContent = store.banner.subtitle || '';
+
+        const statusBanner = document.getElementById('shop-status-banner');
+        const statusMsg = document.getElementById('shop-status-msg');
+        if (me.banned) {
+            statusMsg.textContent = 'Your account is suspended by Administrator.';
+            statusBanner.classList.remove('hidden');
+        } else if (store.settings.maintenanceMode) {
+            statusMsg.textContent = store.settings.maintenanceMessage || 'Shop is under scheduled maintenance.';
+            statusBanner.classList.remove('hidden');
+        } else {
+            statusBanner.classList.add('hidden');
+        }
+
+        const unreadCount = (store.notifications || []).filter(n => n.unread).length;
+        const badgeEl = document.getElementById('notif-badge');
+        badgeEl.textContent = unreadCount;
+        badgeEl.classList.toggle('hidden', unreadCount === 0);
+
+        const myOrdersCount = (store.orders || []).filter(o => o.user === me.username).length;
+        const histPill = document.getElementById('prof-history-pill');
+        if (histPill) histPill.textContent = myOrdersCount;
+
+        updateGatewayCard();
+        renderUserDeposits();
+        renderProducts();
+        renderSmsServices();
+        if (document.getElementById('order-history-page').classList.contains('active')) {
+            renderOrderHistory();
+        }
+
+        if (document.getElementById('product-details-page').classList.contains('active') && selectedProduct) {
+            const refreshed = store.products.find(p => p.id === selectedProduct.id);
+            if (refreshed) {
+                selectedProduct = refreshed;
+                updateDetailsSummary();
+            } else {
+                closeProductDetails();
+            }
+        }
+    }
+
+    function renderProducts() {
+        const activeProducts = store.products.filter(p => p.active !== false);
+        const topPick = [...activeProducts].sort((a, b) => (b.sold || 0) - (a.sold || 0))[0];
+        if (topPick) {
+            document.getElementById('top-sell-name').textContent = topPick.name;
+            document.getElementById('top-sell-price').textContent = fmtMoney(topPick.price);
+            document.getElementById('top-sell-sold').textContent = topPick.sold.toLocaleString() + ' sold';
+            document.getElementById('top-sell-icon-wrap').innerHTML = `<i class="${topPick.icon}"></i>`;
+            document.getElementById('top-sell-btn').onclick = () => openProductDetails(topPick.id);
+        }
+
+        const query = (document.getElementById('product-search').value || '').toLowerCase();
+        const filtered = activeProducts.filter(p => {
+            const catOk = currentCategory === 'all' || p.category === currentCategory;
+            const searchOk = !query || p.name.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query);
+            return catOk && searchOk;
+        });
+
+        document.getElementById('catalog-count').textContent = filtered.length + ' items';
+        const grid = document.getElementById('product-grid');
+        grid.innerHTML = filtered.map(p => {
+            const favActive = favorites.has(p.id);
+            const inStock = p.stock > 0;
+            return `
+            <div onclick="openProductDetails('${p.id}')" class="card-elevated p-3 flex flex-col justify-between text-center cursor-pointer active:scale-[0.98] transition">
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <button onclick="event.stopPropagation(); toggleFavorite('${p.id}')" class="w-6 h-6 rounded-full bg-[#F8F9FA] flex items-center justify-center text-[11px] ${favActive ? 'text-[#EF4444]' : 'text-slate-400'}">
+                            <i class="${favActive ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                        </button>
+                        <span class="bg-[#1A1A1A] text-white text-[9px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">${shortCount(p.stock)} PCS</span>
+                    </div>
+                    <div class="rounded-2xl h-20 bg-[#F8F9FA] flex items-center justify-center relative overflow-hidden">
+                        ${p.discount ? `<span class="absolute top-1.5 left-1.5 bg-[#FF7A00] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full">${p.discount}</span>` : ''}
+                        <i class="${p.icon} ${p.color || 'text-[#FF7A00]'} text-4xl"></i>
+                    </div>
+                    <div class="mt-2.5 font-bold text-[13px] text-[#1A1A1A] leading-snug line-clamp-2 min-h-[34px]">${p.name}</div>
+                </div>
+                <div class="mt-1.5">
+                    <div class="flex items-baseline justify-center gap-1.5">
+                        <span class="text-[15px] font-extrabold text-[#FF7A00]">${fmtMoney(p.price)}</span>
+                        ${p.oldPrice ? `<span class="text-[11px] text-slate-400 line-through">${fmtMoney(p.oldPrice)}</span>` : ''}
+                    </div>
+                    <div class="flex items-center justify-center gap-2 text-[10px] font-semibold mt-1 mb-2.5">
+                        <span class="${inStock ? 'text-[#22C55E]' : 'text-[#EF4444]'}"><span class="inline-block w-1.5 h-1.5 rounded-full ${inStock ? 'bg-[#22C55E]' : 'bg-[#EF4444]'} mr-1"></span>${inStock ? 'In stock' : 'Out of stock'}</span>
+                        <span class="text-slate-400">• ${shortCount(p.sold || 0)} sold</span>
+                    </div>
+                    <button onclick="event.stopPropagation(); openProductDetails('${p.id}')" class="btn-teal w-full py-2 rounded-full text-xs font-extrabold flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-cart-shopping text-[11px]"></i> Buy now
+                    </button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function scrollToAllProducts() {
+        const grid = document.getElementById('product-grid');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetToAllProducts() {
+        const firstBtnWrap = document.querySelector('#page-home .cat-btn')?.parentElement;
+        selectCategory('all', firstBtnWrap);
+        scrollToAllProducts();
+    }
+
+    function selectCategory(cat, el) {
+        currentCategory = cat;
+        document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+        if (el) el.querySelector('.cat-btn').classList.add('active');
+        const names = { all: 'All Products', email: 'Email', proxy: 'Proxy Items', vpn: 'VPN Items', social: 'Social' };
+        document.getElementById('catalog-title').textContent = names[cat] || 'Products';
+        renderProducts();
+    }
+
+    function cycleCategory() {
+        const order = ['all', 'email', 'proxy', 'vpn', 'social'];
+        const next = order[(order.indexOf(currentCategory) + 1) % order.length];
+        const idx = order.indexOf(next);
+        const btnWrap = document.querySelectorAll('#page-home .cat-btn')[idx]?.parentElement;
+        selectCategory(next, btnWrap);
+    }
+
+    function filterProducts() {
+        renderProducts();
+    }
+
+    function toggleFavorite(id) {
+        if (favorites.has(id)) favorites.delete(id);
+        else favorites.add(id);
+        renderProducts();
+        if (selectedProduct && selectedProduct.id === id) updateDetailFavIcon();
+    }
+
+    function openProductDetails(id) {
+        const found = store.products.find(p => p.id === id) || store.products[0];
+        if (!found) return;
+        selectedProduct = found;
+        currentQty = 1;
+        document.getElementById('detail-category-pill').textContent = found.catLabel;
+        document.getElementById('detail-brand-icon').className = `text-5xl mb-1 ${found.color || 'text-orange-500'}`;
+        document.getElementById('detail-brand-icon').innerHTML = `<i class="${found.icon}"></i>`;
+        document.getElementById('detail-brand-name').className = `text-2xl font-extrabold tracking-tight ${found.color || 'text-orange-500'}`;
+        document.getElementById('detail-brand-name').textContent = found.brand;
+        document.getElementById('detail-stock-badge').textContent = found.stock.toLocaleString() + ' in stock';
+        document.getElementById('detail-title').textContent = found.name;
+        document.getElementById('detail-subtitle').textContent = found.stock + ' pcs available';
+        document.getElementById('detail-sold-pill').textContent = '🔥 ' + found.sold.toLocaleString() + ' sold';
+        document.getElementById('detail-info-stock').textContent = found.stock.toLocaleString() + ' pcs';
+        document.getElementById('detail-info-sold').textContent = found.sold.toLocaleString();
+        updateDetailFavIcon();
+        setQty(1);
+        document.getElementById('product-details-page').classList.add('active');
+        syncBackState();
+    }
+
+    function closeProductDetails() {
+        document.getElementById('product-details-page').classList.remove('active');
+        syncBackState();
+    }
+
+    function updateDetailFavIcon() {
+        const btn = document.getElementById('detail-fav-btn');
+        const active = favorites.has(selectedProduct.id);
+        btn.className = `w-10 h-10 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-sm active:scale-95 ${active ? 'text-rose-500' : 'text-slate-400'}`;
+        btn.innerHTML = `<i class="${active ? 'fa-solid' : 'fa-regular'} fa-heart"></i>`;
+    }
+
+    function toggleDetailFav() {
+        toggleFavorite(selectedProduct.id);
+    }
+
+    function changeQty(delta) {
+        setQty(Math.max(1, Math.min(Math.max(1, selectedProduct.stock), currentQty + delta)));
+    }
+
+    function setQty(q) {
+        currentQty = Math.max(1, Math.min(Math.max(1, selectedProduct.stock), q));
+        document.getElementById('detail-qty-value').textContent = currentQty;
+        document.querySelectorAll('#qty-presets .qty-pill').forEach(btn => {
+            if (parseInt(btn.textContent, 10) === currentQty) {
+                btn.className = 'qty-pill btn-teal py-2 rounded-xl text-xs font-bold';
+            } else {
+                btn.className = 'qty-pill bg-white border border-slate-200 py-2 rounded-xl text-xs font-bold text-slate-700';
+            }
+        });
+        updateDetailsSummary();
+    }
+
+    function updateDetailsSummary() {
+        const unit = selectedProduct.price;
+        const total = unit * currentQty;
+        document.getElementById('detail-unit-price').textContent = fmtMoney(unit);
+        document.getElementById('detail-qty-hint').textContent = `Max ${selectedProduct.stock} · ${fmtMoney(unit)}/pc`;
+        document.getElementById('sum-unit').textContent = fmtMoney(unit);
+        document.getElementById('sum-qty').textContent = currentQty + ' pcs';
+        document.getElementById('sum-sub').textContent = fmtMoney(total);
+        document.getElementById('sum-total').textContent = fmtMoney(total);
+        document.getElementById('sticky-total').textContent = fmtMoney(total);
+    }
+
+    function selectFileFormat(fmt) {
+        selectedFormat = fmt;
+        const txtBtn = document.getElementById('fmt-txt');
+        const csvBtn = document.getElementById('fmt-csv');
+        if (fmt === 'txt') {
+            txtBtn.className = 'relative rounded-2xl p-3 border-2 border-amber-500 bg-amber-50/40 flex items-center gap-2.5 text-left';
+            csvBtn.className = 'relative rounded-2xl p-3 border border-slate-200 bg-white flex items-center gap-2.5 text-left';
+        } else {
+            csvBtn.className = 'relative rounded-2xl p-3 border-2 border-amber-500 bg-amber-50/40 flex items-center gap-2.5 text-left';
+            txtBtn.className = 'relative rounded-2xl p-3 border border-slate-200 bg-white flex items-center gap-2.5 text-left';
+        }
+    }
+
+    let lastOrderObj = null;
+
+    function buildDeliveryFile(product, qty, fmt, orderId) {
+        const isCsv = fmt === 'csv' || fmt === 'Excel / CSV';
+        const ext = isCsv ? 'csv' : 'txt';
+        const ts = Math.floor(Date.now() / 1000);
+        const hash = Math.floor(0x10000000 + Math.random() * 0x7fffffff).toString(16);
+        const fileName = `delivery_${ts}_${hash}.${ext}`;
+        const lines = [];
+        const baseTemplate = product.sampleFormat || `${product.id}@fastmail.shop:FmS#8492!`;
+
+        if (isCsv) {
+            lines.push('No,Product,Account_Credential,Order_ID,Delivered_At');
+        }
+        const nowStr = new Date().toISOString().slice(0, 19).replace('T', ' ');
+        for (let i = 1; i <= qty; i++) {
+            const cred = qty === 1 ? baseTemplate : `${product.id}_${ts % 10000}_${i}@fastmail.shop:FmS#${1000 + ((i * 73) % 8999)}!`;
+            if (isCsv) {
+                lines.push(`${i},"${product.name.replace(/"/g, '""')}","${cred}",${orderId},"${nowStr}"`);
+            } else {
+                lines.push(cred);
+            }
+        }
+        const content = lines.join('\n');
+        const bytes = new Blob([content]).size;
+        const sizeLabel = bytes >= 1024 ? `${(bytes / 1024).toFixed(1)} KB ${ext.toUpperCase()}` : `${bytes} B ${ext.toUpperCase()}`;
+        return { fileName, fileSizeLabel: sizeLabel, fileContent: content };
+    }
+
+    function buildTelegramCaption(order) {
+        return `✅ Purchase Successful!\n📦 Product: ${order.product}\n🔢 Qty: ${order.qty} pcs\n💰 Cost: ${Number(order.total).toFixed(2)} TK\n🧾 Order ID: ${order.id}`;
+    }
+
+    function sendOrderToTelegramBot(order) {
+        const token = (store.settings && store.settings.telegramBotToken) ? store.settings.telegramBotToken.trim() : '';
+        const me = currentUser();
+        const chatId = (me && me.accountId) || (store.settings && store.settings.telegramChatId) || '';
+        if (!token || !chatId) {
+            order.telegramStatus = 'Ready to Share';
+            return false;
+        }
+        if (window.AndroidBridge && window.AndroidBridge.sendTelegramDelivery) {
+            order.telegramStatus = 'Sending to Telegram...';
+            window.AndroidBridge.sendTelegramDelivery(
+                order.id,
+                token,
+                String(chatId),
+                order.fileName,
+                order.fileContent,
+                buildTelegramCaption(order)
+            );
+            return true;
+        }
+        order.telegramStatus = 'Sending to Telegram...';
+        try {
+            const formData = new FormData();
+            formData.append('chat_id', String(chatId));
+            formData.append('caption', buildTelegramCaption(order));
+            formData.append('document', new Blob([order.fileContent], { type: 'text/plain;charset=utf-8' }), order.fileName);
+            fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(data => {
+                window.onTelegramDeliveryStatus(order.id, !!(data && data.ok), (data && data.ok) ? 'Delivered' : ((data && data.description) || 'Failed'));
+            })
+            .catch(err => {
+                window.onTelegramDeliveryStatus(order.id, false, (err && err.message) ? err.message : 'Network error');
+            });
+            return true;
+        } catch (e) {
+            order.telegramStatus = 'Ready to Share';
+            return false;
+        }
+    }
+
+    window.onTelegramDeliveryStatus = function(orderId, ok, detail) {
+        const ord = store.orders.find(o => o.id === orderId);
+        if (ord) {
+            ord.telegramStatus = ok ? 'Sent to Telegram ✓' : ('Bot: ' + detail);
+            saveStore();
+            if (document.getElementById('order-history-page').classList.contains('active')) {
+                renderOrderHistory();
+            }
+            const sub = document.getElementById('os-tg-subtitle');
+            if (sub && lastOrderObj && lastOrderObj.id === orderId) {
+                sub.textContent = ok
+                    ? 'Delivered to Telegram & saved to Order History!'
+                    : 'Saved to Order History (' + detail + ')';
+            }
+        }
+    };
+
+    function placeOrder() {
+        const me = currentUser();
+        if (me.banned) {
+            alert('Your account is currently suspended.');
+            return;
+        }
+        if (store.settings.maintenanceMode) {
+            alert(store.settings.maintenanceMessage || 'Shop is under maintenance.');
+            return;
+        }
+        if (selectedProduct.stock < currentQty) {
+            alert('Not enough stock available!');
+            return;
+        }
+        const cost = +(selectedProduct.price * currentQty).toFixed(2);
+        if (me.balance < cost) {
+            alert('Insufficient balance! Submit a deposit request or ask Admin to credit your wallet.');
+            return;
+        }
+        me.balance = +(me.balance - cost).toFixed(2);
+        me.ordersCount = (me.ordersCount || 0) + 1;
+        me.spent = +((me.spent || 0) + cost).toFixed(2);
+        selectedProduct.stock = Math.max(0, selectedProduct.stock - currentQty);
+        selectedProduct.sold += currentQty;
+
+        const fmtLabel = selectedFormat === 'csv' ? 'Excel / CSV' : 'TXT';
+        const orderId = '#FM-' + (1040 + store.orders.length + 1);
+        const fileMeta = buildDeliveryFile(selectedProduct, currentQty, selectedFormat, orderId);
+        lastOrderSample = fileMeta.fileContent;
+
+        const newOrder = {
+            id: orderId,
+            productId: selectedProduct.id,
+            product: selectedProduct.name,
+            user: me.username,
+            qty: currentQty,
+            fmt: fmtLabel,
+            total: cost,
+            status: 'Delivered',
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            payload: fileMeta.fileContent.split('\n').slice(0, 2).join(' | '),
+            fileName: fileMeta.fileName,
+            fileSizeLabel: fileMeta.fileSizeLabel,
+            fileContent: fileMeta.fileContent,
+            telegramStatus: 'Ready to Share'
+        };
+        sendOrderToTelegramBot(newOrder);
+        lastOrderObj = newOrder;
+        store.orders.unshift(newOrder);
+
+        saveStore();
+        updateWalletUI();
+        closeProductDetails();
+        openOrderSuccessModal(newOrder);
+    }
+
+    function openOrderSuccessModal(order) {
+        document.getElementById('os-filename').textContent = order.fileName;
+        document.getElementById('os-filesize').textContent = order.fileSizeLabel;
+        document.getElementById('os-product').textContent = order.product;
+        document.getElementById('os-qty-fmt').textContent = `${order.qty} pcs · ${order.fmt}`;
+        document.getElementById('os-total').textContent = `${Number(order.total).toFixed(2)} TK`;
+        document.getElementById('os-tg-subtitle').textContent = order.telegramStatus === 'Sending to Telegram...'
+            ? 'Sending delivery file to Telegram Bot...'
+            : 'Delivery file ready! Saved in Order History.';
+        const copyBtn = document.getElementById('os-copy-btn');
+        copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy File';
+
+        const modal = document.getElementById('order-success-modal');
+        modal.classList.remove('hidden', 'show');
+        void modal.offsetWidth;
+        modal.classList.add('show');
+        syncBackState();
+    }
+
+    function closeOrderSuccessModal() {
+        const modal = document.getElementById('order-success-modal');
+        modal.classList.remove('show');
+        modal.classList.add('hidden');
+        syncBackState();
+    }
+
+    function copyOrderPayload() {
+        const txt = (lastOrderObj && lastOrderObj.fileContent) ? lastOrderObj.fileContent : lastOrderSample;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).catch(() => {});
+        }
+        const copyBtn = document.getElementById('os-copy-btn');
+        copyBtn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> Copied!';
+    }
+
+    function shareCurrentOrderFile() {
+        if (!lastOrderObj) return;
+        shareOrderById(lastOrderObj.id);
+    }
+
+    function switchPage(page) {
+        currentPage = page;
+        document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+        document.getElementById('page-' + page).classList.add('active');
+
+        document.querySelectorAll('#bottom-nav .nav-item').forEach(btn => btn.classList.remove('active'));
+        const navBtn = document.getElementById('nav-' + page);
+        if (navBtn) navBtn.classList.add('active');
+
+        const searchWrap = document.getElementById('search-wrapper');
+        searchWrap.style.display = page === 'home' ? 'block' : 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        syncBackState();
+    }
+
+    function renderSmsServices() {
+        const q = (document.getElementById('sms-search').value || '').toLowerCase();
+        const list = document.getElementById('sms-service-list');
+        const filtered = (store.smsServices || []).filter(s => !q || s.name.toLowerCase().includes(q));
+        list.innerHTML = filtered.map(s => `
+            <div onclick="bookSmsNumber('${s.name}', ${s.basePrice})" class="bg-white rounded-2xl p-3 border border-teal-100 shadow-sm flex items-center justify-between cursor-pointer active:scale-[0.98]">
+                <div class="flex items-center gap-3">
+                    <span class="w-10 h-10 rounded-xl ${s.color} flex items-center justify-center text-lg"><i class="${s.icon}"></i></span>
+                    <div class="font-bold text-sm text-slate-900">${s.name}</div>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs font-extrabold text-orange-600">${s.price}</div>
+                    <div class="text-[10px] font-semibold text-emerald-600">● ${s.avail}</div>
+                </div>
+            </div>
+        `).join('');
+
+        const smsOrders = store.smsOrders || [];
+        document.getElementById('nm-orders-count').textContent = smsOrders.length;
+        document.getElementById('nm-orders-view').innerHTML = smsOrders.map(o => `
+            <div class="bg-white rounded-2xl p-3.5 border border-teal-100 shadow-sm flex items-center justify-between">
+                <div>
+                    <div class="font-bold text-sm">${o.service} · ${o.number}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">OTP Code: <b class="text-orange-600">${o.code}</b></div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold">${o.status}</span>
+            </div>
+        `).join('');
+    }
+
+    function setNmMode(mode) {
+        const smsBtn = document.getElementById('nm-mode-sms');
+        const mailBtn = document.getElementById('nm-mode-mail');
+        if (mode === 'sms') {
+            smsBtn.className = 'px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-sm';
+            mailBtn.className = 'px-3 py-1.5 rounded-xl text-slate-500';
+            document.getElementById('nm-subtitle').textContent = 'Temp numbers for SMS verification';
+        } else {
+            mailBtn.className = 'px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-sm';
+            smsBtn.className = 'px-3 py-1.5 rounded-xl text-slate-500';
+            document.getElementById('nm-subtitle').textContent = 'Temporary & instant OTP mail accounts';
+        }
+    }
+
+    function setNmTab(tab) {
+        const browseBtn = document.getElementById('nm-tab-browse');
+        const ordersBtn = document.getElementById('nm-tab-orders');
+        if (tab === 'browse') {
+            browseBtn.className = 'py-2 rounded-xl bg-white text-slate-900 shadow-sm';
+            ordersBtn.className = 'py-2 rounded-xl text-slate-500';
+            document.getElementById('nm-browse-view').classList.remove('hidden');
+            document.getElementById('nm-orders-view').classList.add('hidden');
+        } else {
+            ordersBtn.className = 'py-2 rounded-xl bg-white text-slate-900 shadow-sm';
+            browseBtn.className = 'py-2 rounded-xl text-slate-500';
+            document.getElementById('nm-browse-view').classList.add('hidden');
+            document.getElementById('nm-orders-view').classList.remove('hidden');
+        }
+    }
+
+    function bookSmsNumber(service, price) {
+        const me = currentUser();
+        if (me.banned) {
+            alert('Your account is currently suspended.');
+            return;
+        }
+        if (me.balance < price) {
+            alert('Insufficient balance for ' + service + ' (৳' + price + ').');
+            return;
+        }
+        me.balance = +(me.balance - price).toFixed(2);
+        me.ordersCount = (me.ordersCount || 0) + 1;
+        me.spent = +((me.spent || 0) + price).toFixed(2);
+        const rnd = Math.floor(100000 + Math.random() * 899999);
+        store.smsOrders.unshift({
+            service,
+            number: '+880 18' + Math.floor(10 + Math.random() * 89) + '-' + rnd,
+            code: String(Math.floor(100000 + Math.random() * 899999)),
+            status: 'Active'
+        });
+        saveStore();
+        updateWalletUI();
+        setNmTab('orders');
+        alert(service + ' temp number activated!');
+    }
+
+    function selectDepositMethod(name, el) {
+        selectedDepositMethodName = name;
+        document.querySelectorAll('.dep-method').forEach(b => {
+            b.classList.remove('border-2', 'border-amber-500');
+            b.classList.add('border', 'border-slate-100');
+        });
+        el.classList.remove('border', 'border-slate-100');
+        el.classList.add('border-2', 'border-amber-500');
+        updateGatewayCard();
+    }
+
+    function updateGatewayCard() {
+        const gw = (store.settings && store.settings.gateways) ? store.settings.gateways : {};
+        document.getElementById('dep-method-label').textContent = selectedDepositMethodName;
+        document.getElementById('dep-gateway-number').textContent = gw[selectedDepositMethodName] || '01711-000143 (Personal)';
+    }
+
+    function copyGatewayNumber() {
+        const txt = document.getElementById('dep-gateway-number').textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).catch(() => {});
+        }
+        alert('Copied payment number: ' + txt);
+    }
+
+    function setDepositAmount(amt, el) {
+        document.getElementById('deposit-input').value = amt;
+        document.querySelectorAll('.dep-amt').forEach(b => {
+            b.className = 'dep-amt bg-white border border-slate-200 rounded-2xl py-2.5 text-xs font-bold text-slate-800';
+        });
+        el.className = 'dep-amt btn-teal rounded-2xl py-2.5 text-xs font-bold';
+    }
+
+    function confirmDeposit() {
+        const me = currentUser();
+        const amt = parseFloat(document.getElementById('deposit-input').value || '0');
+        if (isNaN(amt) || amt < 10) {
+            alert('Minimum deposit is ৳10.');
+            return;
+        }
+        let trx = (document.getElementById('deposit-trx-input').value || '').trim().toUpperCase();
+        if (!trx) {
+            trx = selectedDepositMethodName.slice(0, 3).toUpperCase() + Math.floor(100000 + Math.random() * 899999);
+        }
+        store.deposits.unshift({
+            id: 'dep-' + Date.now(),
+            user: me.username,
+            method: selectedDepositMethodName,
+            trx,
+            amount: amt,
+            status: 'Pending',
+            time: 'Just now'
+        });
+        document.getElementById('deposit-trx-input').value = '';
+        saveStore();
+        renderUserDeposits();
+        alert(`Deposit request of ৳${amt.toFixed(2)} (${trx}) sent! Approve it inside the Elite Admin app to credit your wallet.`);
+    }
+
+    function renderUserDeposits() {
+        const me = currentUser();
+        const mine = store.deposits.filter(d => d.user === me.username).slice(0, 5);
+        document.getElementById('user-deposit-history').innerHTML = mine.map(d => `
+            <div class="card-elevated p-3 flex items-center justify-between text-xs">
+                <div>
+                    <div class="font-extrabold text-slate-900">${d.method} · ৳${Number(d.amount).toFixed(2)}</div>
+                    <div class="text-[10px] text-slate-500">TrxID: ${d.trx} · ${d.time || ''}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold ${
+                    d.status === 'Approved' ? 'bg-emerald-50 text-emerald-700' :
+                    d.status === 'Rejected' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-orange-700'
+                }">${d.status}</span>
+            </div>
+        `).join('') || '<div class="text-xs text-slate-400">No deposit requests yet.</div>';
+    }
+
+    function switchCheckerTab(tabId, el) {
+        document.querySelectorAll('.checker-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.checker-content').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    function selectProvider(el) {
+        document.querySelectorAll('.provider-card').forEach(c => {
+            c.classList.remove('border-2', 'border-amber-500');
+            c.classList.add('border', 'border-slate-100');
+        });
+        el.classList.remove('border', 'border-slate-100');
+        el.classList.add('border-2', 'border-amber-500');
+    }
+
+    function updateProxyCount() {
+        const lines = document.getElementById('proxy-textarea').value.split('\n').filter(l => l.trim().length > 0);
+        document.getElementById('proxy-count-label').textContent = Math.min(lines.length, 20) + ' / 20';
+    }
+
+    function pasteSampleProxy() {
+        document.getElementById('proxy-textarea').value = 'geo.h143proxy.io:9001:crazy_01:pass891\ngeo.h143proxy.io:9002:crazy_02:pass892';
+        updateProxyCount();
+    }
+
+    function clearProxies() {
+        document.getElementById('proxy-textarea').value = '';
+        document.getElementById('mb-results').innerHTML = '';
+        updateProxyCount();
+    }
+
+    function runMbCheck() {
+        const lines = document.getElementById('proxy-textarea').value.split('\n').filter(l => l.trim().length > 0);
+        if (lines.length === 0) {
+            alert('Please paste at least 1 proxy first.');
+            return;
+        }
+        document.getElementById('mb-results').innerHTML = lines.slice(0, 20).map((l, idx) => `
+            <div class="bg-white rounded-2xl p-3 border border-teal-100 flex items-center justify-between text-xs shadow-sm">
+                <span class="font-mono truncate max-w-[65%]">${l.trim()}</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold">${(412.5 - idx * 37.2).toFixed(1)} MB left</span>
+            </div>
+        `).join('');
+    }
+
+    function readMailCode(kind) {
+        const code = String(Math.floor(100000 + Math.random() * 899999));
+        const map = { 'Outlook': 'outlook-code-out', 'Gmail': 'gmail-code-out', 'OTP Mail': 'otp-code-out' };
+        document.getElementById(map[kind]).textContent = `${kind} latest code: ${code}`;
+    }
+
+    function setCurrency(c) {
+        currency = c;
+        document.getElementById('curr-bdt').className = c === 'BDT' ? 'px-3 py-1 rounded-full btn-teal shadow-sm' : 'px-3 py-1 rounded-full text-slate-600';
+        document.getElementById('curr-usdt').className = c === 'USDT' ? 'px-3 py-1 rounded-full btn-teal shadow-sm' : 'px-3 py-1 rounded-full text-slate-600';
+        updateWalletUI();
+    }
+
+    function toggleThemeMode() {
+        isDarkMode = !isDarkMode;
+        document.body.classList.toggle('dark-mode', isDarkMode);
+        document.getElementById('theme-subtitle').textContent = isDarkMode ? 'Dark Slate Mode' : 'Mint Light Mode';
+        document.getElementById('theme-pill-label').textContent = isDarkMode ? 'Dark' : 'Mint';
+        document.getElementById('theme-icon').className = isDarkMode ? 'fa-regular fa-moon' : 'fa-regular fa-sun';
+    }
+
+    let orderHistoryFilter = 'all';
+    let previewOrderObj = null;
+
+    function openMyOrdersModal() {
+        openOrderHistoryPage();
+    }
+
+    function openOrderHistoryPage() {
+        renderOrderHistory();
+        document.getElementById('order-history-page').classList.add('active');
+        syncBackState();
+    }
+
+    function closeOrderHistoryPage() {
+        document.getElementById('order-history-page').classList.remove('active');
+        syncBackState();
+    }
+
+    function setOrderHistoryFilter(flt) {
+        orderHistoryFilter = flt;
+        ['all', 'purchases', 'payments'].forEach(k => {
+            const btn = document.getElementById('oh-tab-' + k);
+            btn.className = k === flt ? 'py-2 rounded-xl btn-teal font-extrabold' : 'py-2 rounded-xl text-slate-600';
+        });
+        renderOrderHistory();
+    }
+
+    function ensureOrderFile(o) {
+        if (!o.fileName || !o.fileContent) {
+            const isCsv = (o.fmt || '').toLowerCase().includes('csv');
+            const ext = isCsv ? 'csv' : 'txt';
+            const cleanId = String(o.id || 'order').replace(/[^a-zA-Z0-9]/g, '');
+            o.fileName = `delivery_${cleanId}_${(o.productId || 'item').slice(0, 6)}.${ext}`;
+            o.fileContent = o.payload || `${o.product} | Qty: ${o.qty}`;
+            const bytes = new Blob([o.fileContent]).size;
+            o.fileSizeLabel = `${bytes} B ${ext.toUpperCase()}`;
+        }
+        return o;
+    }
+
+    function renderOrderHistory() {
+        const me = currentUser();
+        const hasBot = !!(store.settings && store.settings.telegramBotToken && store.settings.telegramBotToken.trim());
+        const pill = document.getElementById('tg-sync-pill');
+        pill.innerHTML = hasBot ? '<i class="fa-brands fa-telegram"></i> Bot Connected' : '<i class="fa-brands fa-telegram"></i> Share Ready';
+
+        const myOrders = (store.orders || []).filter(o => o.user === me.username).map(ensureOrderFile);
+        const myDeposits = (store.deposits || []).filter(d => d.user === me.username && d.status === 'Approved');
+
+        let html = '';
+        if (orderHistoryFilter === 'all' || orderHistoryFilter === 'purchases') {
+            html += myOrders.map(o => `
+                <div class="card-elevated p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-extrabold text-slate-900">${o.id}</span>
+                            <span class="text-[10px] font-semibold text-slate-400">${o.time || 'Recent'}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-50 text-sky-700">${o.telegramStatus || 'Ready to Share'}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                                o.status === 'Delivered' ? 'bg-emerald-50 text-emerald-700' :
+                                o.status === 'Refunded' ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-orange-700'
+                            }">${o.status}</span>
+                        </div>
+                    </div>
+
+                    <!-- Telegram Bot Delivery Bubble -->
+                    <div class="tg-bubble p-3.5 space-y-2.5">
+                        <div onclick="previewOrderFile('${o.id}')" class="flex items-center gap-3 cursor-pointer active:opacity-80">
+                            <div class="w-11 h-11 rounded-full bg-sky-500 text-white flex items-center justify-center text-lg shrink-0 shadow">
+                                <i class="fa-solid fa-file-lines"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-white truncate">${o.fileName}</div>
+                                <div class="text-[10px] text-slate-400 mt-0.5">${o.fileSizeLabel}</div>
+                            </div>
+                            <i class="fa-solid fa-eye text-slate-400 text-xs shrink-0"></i>
+                        </div>
+
+                        <div class="text-[11px] leading-relaxed text-slate-200 space-y-0.5 pt-1 border-t border-slate-700/80">
+                            <div>✅ <b>Purchase Successful!</b></div>
+                            <div>📦 Product: <b class="text-white">${o.product}</b></div>
+                            <div>🔢 Qty: <b class="text-white">${o.qty} pcs</b></div>
+                            <div>💰 Cost: <b class="text-amber-400">${Number(o.total).toFixed(2)} TK</b></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="previewOrderFile('${o.id}')" class="py-2 rounded-xl bg-slate-100 text-slate-800 text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95">
+                            <i class="fa-regular fa-eye"></i> View
+                        </button>
+                        <button onclick="copyOrderById('${o.id}')" class="py-2 rounded-xl bg-[#e3f1f2] text-[#3f7577] text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                        <button onclick="shareOrderById('${o.id}')" class="py-2 rounded-xl btn-teal text-[10px] font-extrabold flex items-center justify-center gap-1 active:scale-95">
+                            <i class="fa-brands fa-telegram"></i> Send/Save
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        if (orderHistoryFilter === 'all' || orderHistoryFilter === 'payments') {
+            html += myDeposits.map(d => `
+                <div class="card-elevated p-3.5 space-y-2">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-extrabold text-slate-900">Wallet Top-Up (${d.method})</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold">Confirmed</span>
+                    </div>
+                    <div class="tg-bubble p-3.5 text-[11px] leading-relaxed text-slate-200 space-y-0.5">
+                        <div>✅ <b>Payment Confirmed!</b></div>
+                        <div>💰 <b class="text-emerald-400">+${Number(d.amount).toFixed(2)} TK</b> added to your balance.</div>
+                        <div class="text-slate-300 pt-1">Order ID: <span class="font-mono text-white">PAY_${me.accountId}_${d.trx}</span></div>
+                        <div class="text-slate-400 text-[10px]">Tap "Open Shop" to shop now! · ${d.time || ''}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('order-history-feed').innerHTML = html || '<div class="card-elevated p-6 text-center text-xs text-slate-400">No orders or payment receipts yet.</div>';
+    }
+
+    function previewOrderFile(orderId) {
+        const ord = store.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        ensureOrderFile(ord);
+        previewOrderObj = ord;
+        document.getElementById('fp-filename').textContent = ord.fileName;
+        document.getElementById('fp-meta').textContent = `${ord.fileSizeLabel} · ${ord.qty} pcs · ${ord.product}`;
+        document.getElementById('fp-content').textContent = ord.fileContent;
+        document.getElementById('file-preview-modal').classList.remove('hidden');
+        syncBackState();
+    }
+
+    function closeFilePreviewModal() {
+        document.getElementById('file-preview-modal').classList.add('hidden');
+        syncBackState();
+    }
+
+    function copyPreviewContent() {
+        if (!previewOrderObj) return;
+        copyOrderById(previewOrderObj.id);
+    }
+
+    function sharePreviewContent() {
+        if (!previewOrderObj) return;
+        shareOrderById(previewOrderObj.id);
+    }
+
+    function copyOrderById(orderId) {
+        const ord = store.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        ensureOrderFile(ord);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ord.fileContent).catch(() => {});
+        }
+        alert('Copied ' + ord.fileName + ' contents!');
+    }
+
+    function downloadOrderBlob(ord) {
+        const blob = new Blob([ord.fileContent], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = ord.fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function shareOrderById(orderId) {
+        const ord = store.orders.find(o => o.id === orderId);
+        if (!ord) return;
+        ensureOrderFile(ord);
+        if (window.AndroidBridge && window.AndroidBridge.shareOrderFile) {
+            const ok = window.AndroidBridge.shareOrderFile(ord.fileName, ord.fileContent);
+            if (!ok) alert('Unable to open share sheet.');
+        } else if (navigator.share && typeof File !== 'undefined') {
+            try {
+                const file = new File([ord.fileContent], ord.fileName, { type: 'text/plain;charset=utf-8' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    navigator.share({ files: [file], title: ord.fileName, text: ord.product }).catch(() => downloadOrderBlob(ord));
+                    return;
+                }
+            } catch (_) {}
+            downloadOrderBlob(ord);
+        } else {
+            downloadOrderBlob(ord);
+        }
+    }
+
+    function toggleNotifications(open) {
+        const modal = document.getElementById('notif-modal');
+        if (open) {
+            const list = store.notifications || [];
+            document.getElementById('notif-modal-title').textContent = `Notifications (${list.length})`;
+            document.getElementById('notif-list').innerHTML = list.map(n => `
+                <div class="p-3 rounded-2xl bg-[#f0f7f8] border border-teal-100">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-slate-900">${n.title}</span>
+                        <span class="text-[10px] text-slate-400">${n.time || ''}</span>
+                    </div>
+                    <div class="text-slate-500 mt-0.5">${n.body}</div>
+                </div>
+            `).join('') || '<div class="text-slate-400 text-center py-4">No notifications.</div>';
+            list.forEach(n => n.unread = false);
+            saveStore();
+            document.getElementById('notif-badge').classList.add('hidden');
+            modal.classList.remove('hidden');
+        } else {
+            modal.classList.add('hidden');
+        }
+        syncBackState();
+    }
+
+    function syncBackState() {
+        const detailsOpen = document.getElementById('product-details-page').classList.contains('active');
+        const historyOpen = document.getElementById('order-history-page').classList.contains('active');
+        const successOpen = document.getElementById('order-success-modal').classList.contains('show');
+        const notifOpen = !document.getElementById('notif-modal').classList.contains('hidden');
+        const previewOpen = !document.getElementById('file-preview-modal').classList.contains('hidden');
+        const canGoBack = detailsOpen || historyOpen || successOpen || notifOpen || previewOpen || currentPage !== 'home';
+        if (window.AndroidBridge && window.AndroidBridge.setCanGoBack) {
+            window.AndroidBridge.setCanGoBack(canGoBack);
+        }
+        const tgBb = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton;
+        if (tgBb) {
+            try {
+                if (canGoBack) tgBb.show();
+                else tgBb.hide();
+            } catch (_) {}
+        }
+    }
+
+    window.handleAndroidBack = function() {
+        const previewModal = document.getElementById('file-preview-modal');
+        if (previewModal && !previewModal.classList.contains('hidden')) {
+            closeFilePreviewModal();
+            return true;
+        }
+        const successModal = document.getElementById('order-success-modal');
+        if (successModal && successModal.classList.contains('show')) {
+            closeOrderSuccessModal();
+            return true;
+        }
+        const historyPage = document.getElementById('order-history-page');
+        if (historyPage && historyPage.classList.contains('active')) {
+            closeOrderHistoryPage();
+            return true;
+        }
+        const details = document.getElementById('product-details-page');
+        if (details && details.classList.contains('active')) {
+            closeProductDetails();
+            return true;
+        }
+        const notifModal = document.getElementById('notif-modal');
+        if (notifModal && !notifModal.classList.contains('hidden')) {
+            toggleNotifications(false);
+            return true;
+        }
+        if (currentPage !== 'home') {
+            switchPage('home');
+            return true;
+        }
+        return false;
+    };
+
+    window.addEventListener('scroll', () => {
+        const header = document.getElementById('main-header');
+        if (currentPage === 'home' && window.scrollY > 36) {
+            header.classList.add('header-scrolled');
+        } else {
+            header.classList.remove('header-scrolled');
+        }
+    });
+
+    function initTelegramMiniApp() {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (!tg) return;
+        try {
+            tg.ready();
+            tg.expand();
+            if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#FFF7ED');
+            if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#FFF7ED');
+            if (tg.BackButton && typeof tg.BackButton.onClick === 'function') {
+                tg.BackButton.onClick(() => { window.handleAndroidBack(); });
+            }
+            const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+            if (u && u.id) {
+                const me = currentUser();
+                if (me) {
+                    me.accountId = String(u.id);
+                    const fullName = [u.first_name, u.last_name].filter(Boolean).join(' ').trim();
+                    if (fullName) me.name = fullName;
+                    if (u.username) me.username = '@' + String(u.username).replace(/^@/, '');
+                    if (u.photo_url) me.avatarUrl = u.photo_url;
+                    saveStore();
+                }
+            }
+        } catch (_) {}
+    }
+
+    loadStore();
+    initTelegramMiniApp();
+    updateWalletUI();
+    syncBackState();
+</script>
+</body>
+</html>

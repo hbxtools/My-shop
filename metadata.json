@@ -1,0 +1,6 @@
+{
+  "name": "Elite Access",
+  "description": "ELITE ACCESS modern digital storefront and admin console for instant mail accounts, virtual OTP numbers, proxy checking, and wallet top-ups.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

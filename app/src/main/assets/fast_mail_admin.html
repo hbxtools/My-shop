@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Elite Admin</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .btn-accent {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 14px -4px rgba(234, 88, 12, 0.42);
+            transition: transform 0.15s ease;
+        }
+        .btn-accent:active { transform: scale(0.97); }
+
+        .adm-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 1.25rem;
+        }
+        .adm-input {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 0.85rem;
+            color: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .adm-input:focus { border-color: #f59e0b; }
+
+        .adm-nav-item.active .adm-nav-icon {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px -2px rgba(234, 88, 12, 0.45);
+        }
+        .adm-nav-item.active .adm-nav-label {
+            color: #fbbf24;
+            font-weight: 800;
+        }
+
+        .tab-view { display: none; }
+        .tab-view.active { display: block; animation: fadeIn 0.18s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-24 select-none">
+
+<!-- ADMIN HEADER -->
+<header class="sticky top-0 z-40 bg-[#0f172a] border-b border-slate-800 px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-full bg-white border border-orange-400/60 overflow-hidden shrink-0 shadow-md">
+                <img src="elite_access_logo.png" alt="ELITE ACCESS Logo" class="w-full h-full object-cover">
+            </div>
+            <div>
+                <svg viewBox="0 0 126 44" class="h-7 w-auto block" role="img" aria-label="ELITE ACCESS">
+                    <defs>
+                        <linearGradient id="adm-elite-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#ffffff" />
+                            <stop offset="100%" stop-color="#cbd5e1" />
+                        </linearGradient>
+                        <linearGradient id="adm-access-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#ff8a00" />
+                            <stop offset="100%" stop-color="#ea580c" />
+                        </linearGradient>
+                        <linearGradient id="adm-streak-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#fb923c" stop-opacity="0.25" />
+                            <stop offset="100%" stop-color="#f97316" stop-opacity="1" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points="3,7 22,7 20,10 1,10" fill="url(#adm-streak-grad)" />
+                    <polygon points="0,12 20,12 18,15 0,15" fill="url(#adm-streak-grad)" />
+                    <polygon points="4,17 18,17 16,20 2,20" fill="url(#adm-streak-grad)" />
+                    <g transform="skewX(-12)">
+                        <text x="26" y="20" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="21" letter-spacing="1.1" fill="url(#adm-elite-grad)">ELITE</text>
+                        <text x="16" y="39" font-family="Inter, Arial Black, sans-serif" font-weight="900" font-size="19.5" letter-spacing="0.9" fill="url(#adm-access-grad)">ACCESS</text>
+                    </g>
+                </svg>
+                <div class="text-[9px] font-extrabold uppercase tracking-widest text-amber-400 leading-none mt-0.5">Admin Console</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button id="lock-btn" onclick="lockAdminNow()" class="hidden w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 flex items-center justify-center text-xs active:scale-95" title="Lock Admin">
+                <i class="fa-solid fa-lock"></i>
+            </button>
+            <button onclick="reloadFromStore(true)" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 flex items-center justify-center text-xs active:scale-95" title="Sync Now">
+                <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+            <span class="px-2.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> LIVE
+            </span>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ================= 1. DASHBOARD OVERVIEW ================= -->
+    <section id="tab-overview" class="tab-view active space-y-3.5">
+
+        <!-- KPI Grid -->
+        <div class="grid grid-cols-2 gap-2.5">
+            <div class="adm-card p-3.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase">Total Revenue</span>
+                    <i class="fa-solid fa-bangladeshi-taka-sign text-amber-400 text-xs"></i>
+                </div>
+                <div id="kpi-revenue" class="text-xl font-extrabold text-amber-400 mt-1">৳0.00</div>
+                <div id="kpi-revenue-sub" class="text-[10px] text-slate-400 mt-0.5">0 delivered orders</div>
+            </div>
+
+            <div onclick="switchTab('orders'); setFinanceTab('deposits')" class="adm-card p-3.5 cursor-pointer active:scale-[0.98] transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase">Pending Deposits</span>
+                    <i class="fa-solid fa-clock text-emerald-400 text-xs"></i>
+                </div>
+                <div id="kpi-deposits" class="text-xl font-extrabold text-emerald-400 mt-1">0</div>
+                <div id="kpi-deposits-sub" class="text-[10px] text-slate-400 mt-0.5">Tap to review</div>
+            </div>
+
+            <div onclick="switchTab('products')" class="adm-card p-3.5 cursor-pointer active:scale-[0.98] transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase">Catalog Items</span>
+                    <i class="fa-solid fa-boxes-stacked text-sky-400 text-xs"></i>
+                </div>
+                <div id="kpi-products" class="text-xl font-extrabold text-sky-400 mt-1">0</div>
+                <div id="kpi-products-sub" class="text-[10px] text-slate-400 mt-0.5">Active products</div>
+            </div>
+
+            <div onclick="switchTab('users')" class="adm-card p-3.5 cursor-pointer active:scale-[0.98] transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold text-slate-400 uppercase">User Wallet Float</span>
+                    <i class="fa-solid fa-users text-violet-400 text-xs"></i>
+                </div>
+                <div id="kpi-float" class="text-xl font-extrabold text-white mt-1">৳0.00</div>
+                <div id="kpi-users-sub" class="text-[10px] text-slate-400 mt-0.5">0 registered users</div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alerts -->
+        <div class="adm-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Low Stock Alerts (&lt;100)
+                </span>
+                <span id="low-stock-count" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0</span>
+            </div>
+            <div id="low-stock-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Live Storefront Banner & Maintenance -->
+        <div class="adm-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Live Storefront Banner</span>
+                <button onclick="toggleMaintenance()" id="maint-pill" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    Shop Open
+                </button>
+            </div>
+            <input id="inp-banner-badge" type="text" placeholder="Top Badge" class="adm-input w-full px-3 py-2 text-xs font-semibold">
+            <input id="inp-banner-title" type="text" placeholder="Banner Title" class="adm-input w-full px-3 py-2 text-xs font-bold">
+            <input id="inp-banner-sub" type="text" placeholder="Banner Subtitle" class="adm-input w-full px-3 py-2 text-xs">
+            <button onclick="saveBanner()" class="btn-accent w-full py-2.5 rounded-2xl text-xs font-extrabold">Save Storefront Changes</button>
+        </div>
+
+        <!-- Broadcast Notification -->
+        <div class="adm-card p-4 space-y-2.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-bullhorn"></i> Broadcast to User App
+            </div>
+            <input id="inp-notif-title" type="text" placeholder="Notification Title (e.g. Flash Sale Live!)" class="adm-input w-full px-3 py-2 text-xs font-bold">
+            <textarea id="inp-notif-body" rows="2" placeholder="Message shown in user notification bell..." class="adm-input w-full px-3 py-2 text-xs resize-none"></textarea>
+            <button onclick="broadcastNotification()" class="w-full py-2.5 rounded-2xl bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-extrabold active:scale-95 transition">
+                Send Notification Now
+            </button>
+        </div>
+
+    </section>
+
+    <!-- ================= 2. CATALOG MANAGER ================= -->
+    <section id="tab-products" class="tab-view space-y-3">
+        <div class="flex items-center gap-2">
+            <div class="flex-1 flex items-center adm-input px-3 py-2">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2"></i>
+                <input id="prod-search" type="text" oninput="renderProducts()" placeholder="Search catalog..." class="w-full bg-transparent text-xs text-white outline-none">
+            </div>
+            <button onclick="openProductModal(null)" class="btn-accent px-3.5 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-plus"></i> Add
+            </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="prod-cat-chips">
+            <button onclick="setProdCat('all')" data-cat="all" class="prod-cat-chip px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-white shrink-0">All</button>
+            <button onclick="setProdCat('email')" data-cat="email" class="prod-cat-chip px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">Email</button>
+            <button onclick="setProdCat('proxy')" data-cat="proxy" class="prod-cat-chip px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">Proxy</button>
+            <button onclick="setProdCat('vpn')" data-cat="vpn" class="prod-cat-chip px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">VPN</button>
+            <button onclick="setProdCat('social')" data-cat="social" class="prod-cat-chip px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">Social</button>
+        </div>
+
+        <div id="adm-product-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ================= 3. ORDERS & DEPOSITS ================= -->
+    <section id="tab-orders" class="tab-view space-y-3">
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-900 p-1 rounded-2xl border border-slate-800">
+            <button id="fin-btn-deposits" onclick="setFinanceTab('deposits')" class="py-2 rounded-xl text-xs font-extrabold btn-accent">Deposits</button>
+            <button id="fin-btn-orders" onclick="setFinanceTab('orders')" class="py-2 rounded-xl text-xs font-bold text-slate-400">Shop Orders</button>
+        </div>
+
+        <!-- Deposits Panel -->
+        <div id="fin-deposits-panel" class="space-y-2.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="dep-filter-row">
+                <button onclick="setDepFilter('all')" class="dep-flt px-3 py-1 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">All</button>
+                <button onclick="setDepFilter('Pending')" class="dep-flt px-3 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">Pending</button>
+                <button onclick="setDepFilter('Approved')" class="dep-flt px-3 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">Approved</button>
+                <button onclick="setDepFilter('Rejected')" class="dep-flt px-3 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">Rejected</button>
+            </div>
+            <div id="adm-deposit-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Orders Panel -->
+        <div id="fin-orders-panel" class="hidden space-y-2.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="ord-filter-row">
+                <button onclick="setOrdFilter('all')" class="ord-flt px-3 py-1 rounded-full text-[10px] font-extrabold bg-amber-500 text-white">All</button>
+                <button onclick="setOrdFilter('Pending')" class="ord-flt px-3 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">Pending</button>
+                <button onclick="setOrdFilter('Processing')" class="ord-flt px-3 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">Processing</button>
+                <button onclick="setOrdFilter('Delivered')" class="ord-flt px-3 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">Delivered</button>
+                <button onclick="setOrdFilter('Refunded')" class="ord-flt px-3 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300">Refunded</button>
+            </div>
+            <div id="adm-order-list" class="space-y-2.5"></div>
+        </div>
+    </section>
+
+    <!-- ================= 4. USERS & WALLETS ================= -->
+    <section id="tab-users" class="tab-view space-y-3">
+        <div class="flex items-center gap-2">
+            <div class="flex-1 flex items-center adm-input px-3 py-2">
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs mr-2"></i>
+                <input id="user-search" type="text" oninput="renderUsers()" placeholder="Search name, @username, ID..." class="w-full bg-transparent text-xs text-white outline-none">
+            </div>
+            <button onclick="openAddUserModal()" class="btn-accent px-3.5 py-2.5 rounded-2xl text-xs font-extrabold shrink-0">
+                <i class="fa-solid fa-user-plus"></i>
+            </button>
+        </div>
+
+        <div id="adm-user-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ================= 5. ADMIN SETTINGS ================= -->
+    <section id="tab-settings" class="tab-view space-y-3.5">
+        <div class="adm-card p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
+                    <i class="fa-brands fa-telegram"></i> Telegram Bot Auto-Delivery
+                </div>
+                <span id="tg-bot-badge" class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-800 text-slate-400">Not Set</span>
+            </div>
+            <p class="text-[10px] text-slate-400">Enter your @BotFather Bot Token &amp; Chat ID so every purchase CSV/TXT and payment confirmation auto-sends to Telegram.</p>
+            <div>
+                <label class="text-[10px] text-slate-400 font-bold uppercase">Bot Token</label>
+                <input id="set-tg-token" type="text" placeholder="1234567890:ABCdefGHIjklMNO..." class="adm-input w-full px-3 py-2 text-xs font-mono mt-1">
+            </div>
+            <div>
+                <label class="text-[10px] text-slate-400 font-bold uppercase">Default Chat ID</label>
+                <input id="set-tg-chat" type="text" placeholder="8888945037" class="adm-input w-full px-3 py-2 text-xs font-mono mt-1">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="saveTelegramSettings()" class="btn-accent py-2.5 rounded-2xl text-xs font-extrabold">Save Bot</button>
+                <button onclick="testTelegramBot()" class="py-2.5 rounded-2xl bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-extrabold">Send Test</button>
+            </div>
+        </div>
+
+        <div class="adm-card p-4 space-y-2.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Payment Gateway Numbers</div>
+            <div class="space-y-2">
+                <div>
+                    <label class="text-[10px] text-slate-400 font-bold uppercase">bKash Number</label>
+                    <input id="set-gw-bkash" type="text" class="adm-input w-full px-3 py-2 text-xs mt-1">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-400 font-bold uppercase">Nagad Number</label>
+                    <input id="set-gw-nagad" type="text" class="adm-input w-full px-3 py-2 text-xs mt-1">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-400 font-bold uppercase">Rocket Account</label>
+                    <input id="set-gw-rocket" type="text" class="adm-input w-full px-3 py-2 text-xs mt-1">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-400 font-bold uppercase">Binance Pay ID</label>
+                    <input id="set-gw-binance" type="text" class="adm-input w-full px-3 py-2 text-xs mt-1">
+                </div>
+                <div>
+                    <label class="text-[10px] text-slate-400 font-bold uppercase">USDT Rate (1 USDT = ৳)</label>
+                    <input id="set-usd-rate" type="number" step="0.5" class="adm-input w-full px-3 py-2 text-xs mt-1">
+                </div>
+            </div>
+            <button onclick="saveGatewaysAndRate()" class="btn-accent w-full py-2.5 rounded-2xl text-xs font-extrabold">Save Gateway &amp; Rate Settings</button>
+        </div>
+
+        <div class="adm-card p-4 space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-extrabold text-white">Admin PIN Lock</div>
+                    <div class="text-[10px] text-slate-400">Require 4-digit PIN when opening Elite Admin</div>
+                </div>
+                <button id="pin-toggle-btn" onclick="togglePinLock()" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-slate-800 text-slate-300 border border-slate-700">OFF</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <input id="set-admin-pin" type="password" maxlength="4" inputmode="numeric" placeholder="4-digit PIN" class="adm-input flex-1 px-3 py-2 text-xs font-mono tracking-widest">
+                <button onclick="updateAdminPin()" class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 text-xs font-extrabold">Set PIN</button>
+            </div>
+        </div>
+
+        <div class="adm-card p-4 flex items-center justify-between">
+            <div>
+                <div class="text-xs font-extrabold text-rose-400">Reset Database</div>
+                <div class="text-[10px] text-slate-400">Restore default products, users &amp; orders</div>
+            </div>
+            <button onclick="confirmResetDb()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-extrabold">Reset</button>
+        </div>
+    </section>
+
+</main>
+
+<!-- ADMIN BOTTOM NAV -->
+<nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#1e293b]/95 backdrop-blur-md border-t border-slate-700 px-1.5 py-2 flex items-center justify-around z-50">
+    <button id="nav-overview" onclick="switchTab('overview')" class="adm-nav-item active flex flex-col items-center gap-0.5 px-2 py-1">
+        <div class="adm-nav-icon w-9 h-7 rounded-xl flex items-center justify-center text-slate-400 text-sm"><i class="fa-solid fa-chart-pie"></i></div>
+        <span class="adm-nav-label text-[10px] font-semibold text-slate-400">Dashboard</span>
+    </button>
+    <button id="nav-products" onclick="switchTab('products')" class="adm-nav-item flex flex-col items-center gap-0.5 px-2 py-1">
+        <div class="adm-nav-icon w-9 h-7 rounded-xl flex items-center justify-center text-slate-400 text-sm"><i class="fa-solid fa-boxes-stacked"></i></div>
+        <span class="adm-nav-label text-[10px] font-semibold text-slate-400">Catalog</span>
+    </button>
+    <button id="nav-orders" onclick="switchTab('orders')" class="adm-nav-item relative flex flex-col items-center gap-0.5 px-2 py-1">
+        <div class="adm-nav-icon w-9 h-7 rounded-xl flex items-center justify-center text-slate-400 text-sm"><i class="fa-solid fa-receipt"></i></div>
+        <span id="nav-orders-badge" class="hidden absolute top-0.5 right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+        <span class="adm-nav-label text-[10px] font-semibold text-slate-400">Orders</span>
+    </button>
+    <button id="nav-users" onclick="switchTab('users')" class="adm-nav-item flex flex-col items-center gap-0.5 px-2 py-1">
+        <div class="adm-nav-icon w-9 h-7 rounded-xl flex items-center justify-center text-slate-400 text-sm"><i class="fa-solid fa-users-gear"></i></div>
+        <span class="adm-nav-label text-[10px] font-semibold text-slate-400">Users</span>
+    </button>
+    <button id="nav-settings" onclick="switchTab('settings')" class="adm-nav-item flex flex-col items-center gap-0.5 px-2 py-1">
+        <div class="adm-nav-icon w-9 h-7 rounded-xl flex items-center justify-center text-slate-400 text-sm"><i class="fa-solid fa-sliders"></i></div>
+        <span class="adm-nav-label text-[10px] font-semibold text-slate-400">Settings</span>
+    </button>
+</nav>
+
+<!-- PRODUCT ADD/EDIT MODAL -->
+<div id="product-modal" class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-md bg-[#1e293b] border-t border-slate-700 rounded-t-3xl p-5 space-y-3 max-h-[88vh] overflow-y-auto">
+        <div class="flex items-center justify-between">
+            <h3 id="pm-title" class="text-base font-extrabold text-white">Add Product</h3>
+            <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <input id="pm-name" type="text" placeholder="Product Name (e.g. Gmail Fresh Aged)" class="adm-input w-full px-3 py-2.5 text-xs font-bold">
+        <div class="grid grid-cols-2 gap-2">
+            <input id="pm-brand" type="text" placeholder="Brand (e.g. Gmail)" class="adm-input px-3 py-2.5 text-xs">
+            <select id="pm-cat" class="adm-input px-3 py-2.5 text-xs font-bold">
+                <option value="email">Category: Email</option>
+                <option value="proxy">Category: Proxy Items</option>
+                <option value="vpn">Category: VPN Items</option>
+                <option value="social">Category: Social</option>
+            </select>
+            <input id="pm-price" type="number" step="0.01" placeholder="Price (৳)" class="adm-input px-3 py-2.5 text-xs">
+            <input id="pm-old-price" type="number" step="0.01" placeholder="Old Price (optional)" class="adm-input px-3 py-2.5 text-xs">
+            <input id="pm-stock" type="number" placeholder="Stock Qty" class="adm-input px-3 py-2.5 text-xs">
+            <input id="pm-discount" type="text" placeholder="Discount (e.g. -30%)" class="adm-input px-3 py-2.5 text-xs">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+            <input id="pm-badge" type="text" placeholder="Badge (e.g. IMAP Ready)" class="adm-input px-3 py-2.5 text-xs">
+            <select id="pm-icon" class="adm-input px-3 py-2.5 text-xs">
+                <option value="fa-solid fa-envelope-open-text">Icon: Mail Open</option>
+                <option value="fa-solid fa-envelope">Icon: Envelope</option>
+                <option value="fa-brands fa-google">Icon: Google</option>
+                <option value="fa-brands fa-facebook">Icon: Facebook</option>
+                <option value="fa-brands fa-linkedin">Icon: LinkedIn</option>
+                <option value="fa-solid fa-globe">Icon: Proxy Globe</option>
+                <option value="fa-solid fa-shield-halved">Icon: VPN Shield</option>
+                <option value="fa-solid fa-infinity">Icon: Meta</option>
+            </select>
+        </div>
+        <input id="pm-sample" type="text" placeholder="Sample Delivery Format (e.g. email:pass)" class="adm-input w-full px-3 py-2.5 text-xs font-mono">
+        <button onclick="saveProductModal()" class="btn-accent w-full py-3 rounded-2xl text-xs font-extrabold">Save Product</button>
+    </div>
+</div>
+
+<!-- USER BALANCE / CREATE MODAL -->
+<div id="user-modal" class="hidden fixed inset-0 z-[100] bg-slate-950/75 backdrop-blur-xs flex items-end justify-center">
+    <div class="w-full max-w-md bg-[#1e293b] border-t border-slate-700 rounded-t-3xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+            <h3 id="um-title" class="text-base font-extrabold text-white">Adjust Wallet Balance</h3>
+            <button onclick="closeUserModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="um-adjust-fields" class="space-y-2.5">
+            <div class="text-xs text-slate-300">User: <b id="um-user-label" class="text-amber-400"></b> · Current: <b id="um-cur-bal" class="text-emerald-400"></b></div>
+            <div class="grid grid-cols-4 gap-1.5">
+                <button onclick="applyQuickBal(50)" class="py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold">+৳50</button>
+                <button onclick="applyQuickBal(200)" class="py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold">+৳200</button>
+                <button onclick="applyQuickBal(500)" class="py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold">+৳500</button>
+                <button onclick="applyQuickBal(-50)" class="py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-extrabold">-৳50</button>
+            </div>
+            <input id="um-delta-inp" type="number" step="0.01" placeholder="Custom amount (use - to deduct, e.g. 150 or -25)" class="adm-input w-full px-3 py-2.5 text-xs font-bold">
+            <button onclick="saveUserBalanceModal()" class="btn-accent w-full py-3 rounded-2xl text-xs font-extrabold">Apply Balance Change</button>
+        </div>
+        <div id="um-create-fields" class="hidden space-y-2.5">
+            <input id="um-new-name" type="text" placeholder="Full Name" class="adm-input w-full px-3 py-2.5 text-xs font-bold">
+            <input id="um-new-username" type="text" placeholder="Username (e.g. @karim_bd)" class="adm-input w-full px-3 py-2.5 text-xs">
+            <input id="um-new-bal" type="number" step="0.01" placeholder="Starting Balance (৳)" class="adm-input w-full px-3 py-2.5 text-xs">
+            <button onclick="saveNewUser()" class="btn-accent w-full py-3 rounded-2xl text-xs font-extrabold">Create User</button>
+        </div>
+    </div>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div id="confirm-modal" class="hidden fixed inset-0 z-[110] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center px-5">
+    <div class="w-full max-w-xs adm-card p-5 space-y-3 text-center">
+        <div class="w-11 h-11 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="cm-title" class="text-sm font-extrabold text-white">Confirm Action</h3>
+        <p id="cm-msg" class="text-xs text-slate-400">Are you sure?</p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">Cancel</button>
+            <button id="cm-ok-btn" class="py-2.5 rounded-xl bg-rose-600 text-xs font-extrabold text-white">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- PIN LOCK OVERLAY -->
+<div id="pin-lock-screen" class="hidden fixed inset-0 z-[130] bg-[#0f172a] flex flex-col items-center justify-center px-6 text-center">
+    <div class="w-24 h-24 rounded-full bg-white border-2 border-orange-500 overflow-hidden shadow-lg mb-4">
+        <img src="elite_access_logo.png" alt="ELITE ACCESS Logo" class="w-full h-full object-cover">
+    </div>
+    <h2 class="text-lg font-extrabold text-white">Elite Admin Locked</h2>
+    <p class="text-xs text-slate-400 mt-1 mb-5">Enter your 4-digit Admin PIN (default: 1234)</p>
+    <input id="pin-unlock-input" type="password" maxlength="4" inputmode="numeric" class="adm-input w-44 text-center py-3 text-xl font-extrabold tracking-[0.5em]" placeholder="••••">
+    <button onclick="unlockWithPin()" class="btn-accent w-44 mt-4 py-3 rounded-2xl text-xs font-extrabold">Unlock Console</button>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[140] px-4 py-2 rounded-full bg-slate-900 border border-amber-500/40 text-amber-300 text-xs font-extrabold shadow-xl whitespace-nowrap"></div>
+
+<script>
+    const DEFAULT_STORE = {
+        version: 2,
+        banner: {
+            badge: 'Instant Add Balance',
+            title: 'ELITE ACCESS',
+            subtitle: 'Verified mails, OTP numbers & instant delivery'
+        },
+        settings: {
+            usdRate: 120,
+            maintenanceMode: false,
+            maintenanceMessage: 'Shop is under scheduled maintenance. Back shortly!',
+            adminPinEnabled: false,
+            adminPin: '1234',
+            telegramBotToken: '',
+            telegramChatId: '8888945037',
+            gateways: {
+                'bKash': '01711-000143 (Personal)',
+                'Nagad': '01811-000143 (Personal)',
+                'Rocket': '01911-0001437 (DBBL)',
+                'Binance Pay': 'Pay ID: 482910442 (USDT)'
+            }
+        },
+        products: [
+            { id: 'hotmail-v1', name: 'Hotmail Trusted V1', brand: 'Hotmail', category: 'email', catLabel: 'Email', price: 0.63, oldPrice: null, discount: '', stock: 9972, sold: 6541, badge: 'IMAP / POP3 Ready', icon: 'fa-solid fa-envelope-open-text', color: 'text-orange-500', bg: 'from-teal-50 to-orange-50', active: true, sampleFormat: 'hotmail_v1@fastmail.shop:FmS#8492!' },
+            { id: 'outlook-36', name: 'Outlook.com — 36 mo', brand: 'Outlook', category: 'email', catLabel: 'Email', price: 0.29, oldPrice: null, discount: '', stock: 38420, sold: 9071, badge: '36 mo', icon: 'fa-solid fa-envelope', color: 'text-sky-600', bg: 'from-teal-50 to-sky-50', active: true, sampleFormat: 'outlook_36@outlook.com:Out#9921!' },
+            { id: 'gmail-otp', name: 'Gmail OTP – Linkedin V2', brand: 'Gmail OTP', category: 'email', catLabel: 'Email', price: 6.00, oldPrice: null, discount: '', stock: 19120, sold: 4210, badge: 'Verified', icon: 'fa-brands fa-linkedin', color: 'text-blue-700', bg: 'from-teal-50 to-blue-50', active: true, sampleFormat: 'gmail_otp@gmail.com:GmL#4102!' },
+            { id: 'hotmail-std', name: 'Hotmail Trusted', brand: 'Hotmail', category: 'email', catLabel: 'Email', price: 0.76, oldPrice: null, discount: '', stock: 50240, sold: 4320, badge: 'Standard - 36 mo', icon: 'fa-solid fa-envelope-open', color: 'text-orange-500', bg: 'from-teal-50 to-amber-50', active: true, sampleFormat: 'trusted_mail@hotmail.com:Trs#5581!' },
+            { id: 'meta-ai', name: 'number meta ai', brand: 'Meta AI', category: 'social', catLabel: 'Social', price: 0.70, oldPrice: 1.00, discount: '-30%', stock: 926, sold: 27257, badge: 'Ends in 2d 9h', icon: 'fa-solid fa-infinity', color: 'text-indigo-600', bg: 'from-emerald-50 to-sky-50', active: true, sampleFormat: '+1-415-890-4412 | OTP: 882190' },
+            { id: 'otp-fb', name: 'number otp facebook', brand: 'OTP FB', category: 'social', catLabel: 'Social', price: 1.99, oldPrice: null, discount: '', stock: 51, sold: 736, badge: 'OTP Validity: 6h', icon: 'fa-brands fa-facebook', color: 'text-blue-600', bg: 'from-lime-50 to-emerald-50', active: true, sampleFormat: '+880-1711-889120 | OTP: 492011' },
+            { id: 'proxy-5gb', name: 'Residential Proxy 5GB', brand: 'H143 Proxy', category: 'proxy', catLabel: 'Proxy Items', price: 45.00, oldPrice: null, discount: '', stock: 1240, sold: 1840, badge: 'SOCKS5 / HTTP', icon: 'fa-solid fa-globe', color: 'text-emerald-600', bg: 'from-teal-50 to-emerald-50', active: true, sampleFormat: 'geo.h143proxy.io:9001:user01:pass891' },
+            { id: 'vpn-pro', name: 'Premium VPN 12-Mo', brand: 'VPN Pro', category: 'vpn', catLabel: 'VPN Items', price: 32.00, oldPrice: null, discount: '', stock: 680, sold: 945, badge: 'Multi Device', icon: 'fa-solid fa-shield-halved', color: 'text-violet-600', bg: 'from-teal-50 to-violet-50', active: true, sampleFormat: 'VPN-KEY-8812-FM99-PRO2026' }
+        ],
+        users: [
+            { id: 'u1', accountId: '8888945037', name: '모 CRAZY PANDA', username: '@rasibhasan00009', balance: 11.83, ordersCount: 9, spent: 153.17, cancelled: 2, verified: true, banned: false, joinedAt: 'Oct 6, 2026', isCurrent: true },
+            { id: 'u2', accountId: '8888945112', name: 'Arif Rahman', username: '@arif_otp', balance: 420.50, ordersCount: 24, spent: 1280.00, cancelled: 1, verified: true, banned: false, joinedAt: 'Sep 19, 2026', isCurrent: false },
+            { id: 'u3', accountId: '8888945208', name: 'Tanvir Ahmed', username: '@tanvir_dev', balance: 89.20, ordersCount: 5, spent: 210.40, cancelled: 0, verified: false, banned: false, joinedAt: 'Nov 2, 2026', isCurrent: false }
+        ],
+        orders: [
+            { id: '#FM-1041', productId: 'hotmail-v1', product: 'Hotmail Trusted V1', user: '@rasibhasan00009', qty: 10, fmt: 'Excel / CSV', total: 6.30, status: 'Delivered', time: 'Today, 10:42 AM', payload: 'hotmail_v1@fastmail.shop:FmS#8492!' },
+            { id: '#FM-1040', productId: 'outlook-36', product: 'Outlook.com — 36 mo', user: '@tanvir_dev', qty: 50, fmt: 'TXT', total: 14.50, status: 'Delivered', time: 'Today, 09:15 AM', payload: 'outlook_36@outlook.com:Out#9921!' },
+            { id: '#FM-1039', productId: 'proxy-5gb', product: 'Residential Proxy 5GB', user: '@arif_otp', qty: 1, fmt: 'TXT', total: 45.00, status: 'Pending', time: 'Yesterday', payload: 'geo.h143proxy.io:9001:user01:pass891' }
+        ],
+        deposits: [
+            { id: 'dep1', user: '@rasibhasan00009', method: 'bKash', trx: 'BKH94K201P', amount: 200, status: 'Pending', time: 'Just now' },
+            { id: 'dep2', user: '@arif_otp', method: 'Nagad', trx: 'NGD7182QX9', amount: 500, status: 'Pending', time: '12m ago' }
+        ],
+        notifications: [
+            { id: 'n1', title: 'Restock Alert: Hotmail Trusted V1', body: '9,972 fresh accounts added with instant TXT/CSV export.', time: '10m ago', unread: true },
+            { id: 'n2', title: 'Flash Promo -30%', body: 'number meta ai is now ৳0.70 for the next 2d 9h.', time: '1h ago', unread: true }
+        ],
+        smsServices: [
+            { name: 'WhatsApp', price: '৳16–10293', avail: '23,914,026 avail', icon: 'fa-brands fa-whatsapp', color: 'text-emerald-500 bg-emerald-50', basePrice: 16 },
+            { name: 'Telegram', price: '৳27–4117', avail: '22,473,708 avail', icon: 'fa-brands fa-telegram', color: 'text-sky-500 bg-sky-50', basePrice: 27 },
+            { name: 'Facebook', price: '৳3.07–710', avail: '18,390,120 avail', icon: 'fa-brands fa-facebook', color: 'text-blue-600 bg-blue-50', basePrice: 3.07 },
+            { name: 'Instagram', price: '৳4.50–620', avail: '14,820,410 avail', icon: 'fa-brands fa-instagram', color: 'text-pink-600 bg-pink-50', basePrice: 4.50 },
+            { name: 'Google, YouTube', price: '৳8.20–940', avail: '19,410,550 avail', icon: 'fa-brands fa-google', color: 'text-rose-500 bg-rose-50', basePrice: 8.20 }
+        ],
+        smsOrders: [
+            { service: 'WhatsApp', number: '+880 1744-918204', code: '492-810', status: 'Received' }
+        ]
+    };
+
+    let store = JSON.parse(JSON.stringify(DEFAULT_STORE));
+    let currentTab = 'overview';
+    let prodCat = 'all';
+    let financeTab = 'deposits';
+    let depFilter = 'all';
+    let ordFilter = 'all';
+    let editingProductIdx = null;
+    let adjustingUserIdx = null;
+    let isUnlocked = true;
+
+    function loadStore() {
+        let raw = '';
+        if (window.AndroidBridge && window.AndroidBridge.loadStoreState) {
+            raw = window.AndroidBridge.loadStoreState();
+        } else {
+            raw = localStorage.getItem('voltmail_shared_store') || '';
+        }
+        if (raw) {
+            try {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.products && parsed.users) {
+                    if (parsed.banner && parsed.banner.title === 'Fast Mail Shop') {
+                        parsed.banner.title = 'ELITE ACCESS';
+                    }
+                    store = parsed;
+                    return;
+                }
+            } catch (e) {}
+        }
+        store = JSON.parse(JSON.stringify(DEFAULT_STORE));
+        saveStore();
+    }
+
+    function saveStore() {
+        const json = JSON.stringify(store);
+        if (window.AndroidBridge && window.AndroidBridge.saveStoreState) {
+            window.AndroidBridge.saveStoreState(json);
+        } else {
+            localStorage.setItem('voltmail_shared_store', json);
+        }
+    }
+
+    window.reloadFromStore = function(manual = false) {
+        loadStore();
+        if (store.settings.adminPinEnabled && !isUnlocked) {
+            document.getElementById('pin-lock-screen').classList.remove('hidden');
+        }
+        renderAll();
+        if (manual) showToast('Synced with Store Database');
+    };
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tab).classList.add('active');
+        document.querySelectorAll('.adm-nav-item').forEach(btn => btn.classList.remove('active'));
+        document.getElementById('nav-' + tab).classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        syncBackState();
+    }
+
+    function renderAll() {
+        renderOverview();
+        renderProducts();
+        renderDeposits();
+        renderOrders();
+        renderUsers();
+        renderSettings();
+        updatePendingBadge();
+    }
+
+    function updatePendingBadge() {
+        const pendingDeps = store.deposits.filter(d => d.status === 'Pending').length;
+        const pendingOrds = store.orders.filter(o => o.status === 'Pending').length;
+        const total = pendingDeps + pendingOrds;
+        const badge = document.getElementById('nav-orders-badge');
+        badge.textContent = total;
+        badge.classList.toggle('hidden', total === 0);
+    }
+
+    function renderOverview() {
+        const deliveredOrders = store.orders.filter(o => o.status === 'Delivered');
+        const revenue = store.users.reduce((acc, u) => acc + (u.spent || 0), 0);
+        const pendingDeps = store.deposits.filter(d => d.status === 'Pending').length;
+        const walletFloat = store.users.reduce((acc, u) => acc + (u.balance || 0), 0);
+
+        document.getElementById('kpi-revenue').textContent = '৳' + revenue.toFixed(2);
+        document.getElementById('kpi-revenue-sub').textContent = deliveredOrders.length + ' delivered · ' + store.orders.length + ' total orders';
+        document.getElementById('kpi-deposits').textContent = pendingDeps;
+        document.getElementById('kpi-deposits-sub').textContent = pendingDeps > 0 ? 'Requires approval' : 'All caught up';
+        document.getElementById('kpi-products').textContent = store.products.filter(p => p.active !== false).length;
+        document.getElementById('kpi-products-sub').textContent = store.products.length + ' total listed';
+        document.getElementById('kpi-float').textContent = '৳' + walletFloat.toFixed(2);
+        document.getElementById('kpi-users-sub').textContent = store.users.length + ' registered users';
+
+        const lowStock = store.products.filter(p => p.stock < 100);
+        document.getElementById('low-stock-count').textContent = lowStock.length;
+        document.getElementById('low-stock-list').innerHTML = lowStock.length === 0
+            ? '<div class="text-[11px] text-slate-400">All products have healthy stock levels.</div>'
+            : lowStock.map(p => {
+                const idx = store.products.indexOf(p);
+                return `
+                <div class="bg-slate-900/90 border border-slate-700/80 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-white truncate">${p.name}</div>
+                        <div class="text-[10px] text-rose-400 font-bold">Only ${p.stock} left</div>
+                    </div>
+                    <button onclick="quickRestock(${idx}, 200)" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[10px] font-extrabold shrink-0">+200 Stock</button>
+                </div>`;
+            }).join('');
+
+        document.getElementById('inp-banner-badge').value = store.banner.badge || '';
+        document.getElementById('inp-banner-title').value = store.banner.title || '';
+        document.getElementById('inp-banner-sub').value = store.banner.subtitle || '';
+
+        const mp = document.getElementById('maint-pill');
+        if (store.settings.maintenanceMode) {
+            mp.textContent = 'Maintenance ON';
+            mp.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-rose-500/15 text-rose-300 border border-rose-500/30';
+        } else {
+            mp.textContent = 'Shop Open';
+            mp.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        }
+    }
+
+    function toggleMaintenance() {
+        store.settings.maintenanceMode = !store.settings.maintenanceMode;
+        saveStore();
+        renderOverview();
+        showToast(store.settings.maintenanceMode ? 'Maintenance Mode Enabled' : 'Shop is Now Open');
+    }
+
+    function saveBanner() {
+        store.banner.badge = document.getElementById('inp-banner-badge').value.trim() || 'Instant Add Balance';
+        store.banner.title = document.getElementById('inp-banner-title').value.trim() || 'ELITE ACCESS';
+        store.banner.subtitle = document.getElementById('inp-banner-sub').value.trim() || 'Verified mails, OTP numbers & instant delivery';
+        saveStore();
+        showToast('Storefront banner saved!');
+    }
+
+    function broadcastNotification() {
+        const title = document.getElementById('inp-notif-title').value.trim();
+        const body = document.getElementById('inp-notif-body').value.trim();
+        if (!title || !body) {
+            showToast('Enter title and message');
+            return;
+        }
+        store.notifications.unshift({
+            id: 'n-' + Date.now(),
+            title,
+            body,
+            time: 'Just now',
+            unread: true
+        });
+        saveStore();
+        document.getElementById('inp-notif-title').value = '';
+        document.getElementById('inp-notif-body').value = '';
+        showToast('Broadcast sent to User App!');
+    }
+
+    function setProdCat(cat) {
+        prodCat = cat;
+        document.querySelectorAll('.prod-cat-chip').forEach(btn => {
+            const active = btn.dataset.cat === cat;
+            btn.className = active
+                ? 'prod-cat-chip px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-white shrink-0'
+                : 'prod-cat-chip px-3 py-1.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700 shrink-0';
+        });
+        renderProducts();
+    }
+
+    function renderProducts() {
+        const q = (document.getElementById('prod-search').value || '').toLowerCase();
+        const filtered = store.products.filter(p => {
+            const catOk = prodCat === 'all' || p.category === prodCat;
+            const qOk = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+            return catOk && qOk;
+        });
+
+        document.getElementById('adm-product-list').innerHTML = filtered.map(p => {
+            const idx = store.products.indexOf(p);
+            const isActive = p.active !== false;
+            return `
+            <div class="adm-card p-3.5 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center ${p.color} text-lg shrink-0">
+                            <i class="${p.icon}"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-extrabold text-white truncate">${p.name}</div>
+                            <div class="text-[10px] text-slate-400">${p.brand} · ${p.catLabel} · <b class="text-amber-400">৳${Number(p.price).toFixed(2)}</b></div>
+                        </div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold shrink-0 ${isActive ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
+                        ${isActive ? 'LIVE' : 'PAUSED'}
+                    </span>
+                </div>
+                <div class="flex items-center justify-between pt-1 border-t border-slate-700/70">
+                    <div class="text-[10px] text-slate-300">
+                        Stock: <b class="${p.stock < 100 ? 'text-rose-400' : 'text-emerald-400'}">${p.stock.toLocaleString()}</b> · Sold: <b>${p.sold.toLocaleString()}</b>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="quickRestock(${idx}, 100)" class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-[10px] font-extrabold">+100</button>
+                        <button onclick="toggleProductActive(${idx})" class="px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold">${isActive ? 'Pause' : 'Enable'}</button>
+                        <button onclick="openProductModal(${idx})" class="px-2 py-1 rounded-lg bg-amber-500/15 text-amber-300 text-[10px] font-extrabold">Edit</button>
+                        <button onclick="askDeleteProduct(${idx})" class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[10px] font-extrabold"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>`;
+        }).join('') || '<div class="adm-card p-6 text-center text-xs text-slate-400">No matching products found.</div>';
+    }
+
+    function quickRestock(idx, amount) {
+        store.products[idx].stock += amount;
+        saveStore();
+        renderAll();
+        showToast('Added +' + amount + ' stock');
+    }
+
+    function toggleProductActive(idx) {
+        store.products[idx].active = store.products[idx].active === false;
+        saveStore();
+        renderAll();
+        showToast(store.products[idx].active ? 'Product enabled' : 'Product paused');
+    }
+
+    function openProductModal(idx) {
+        editingProductIdx = idx;
+        const p = idx !== null ? store.products[idx] : null;
+        document.getElementById('pm-title').textContent = p ? 'Edit Product' : 'Add New Product';
+        document.getElementById('pm-name').value = p ? p.name : '';
+        document.getElementById('pm-brand').value = p ? p.brand : '';
+        document.getElementById('pm-cat').value = p ? p.category : 'email';
+        document.getElementById('pm-price').value = p ? p.price : '';
+        document.getElementById('pm-old-price').value = p && p.oldPrice ? p.oldPrice : '';
+        document.getElementById('pm-stock').value = p ? p.stock : '100';
+        document.getElementById('pm-discount').value = p ? (p.discount || '') : '';
+        document.getElementById('pm-badge').value = p ? (p.badge || '') : 'Instant';
+        document.getElementById('pm-icon').value = p ? p.icon : 'fa-solid fa-envelope-open-text';
+        document.getElementById('pm-sample').value = p ? (p.sampleFormat || '') : 'account@fastmail.shop:Pass#123!';
+        document.getElementById('product-modal').classList.remove('hidden');
+        syncBackState();
+    }
+
+    function closeProductModal() {
+        document.getElementById('product-modal').classList.add('hidden');
+        syncBackState();
+    }
+
+    function saveProductModal() {
+        const name = document.getElementById('pm-name').value.trim();
+        const brand = document.getElementById('pm-brand').value.trim() || 'Mail';
+        const category = document.getElementById('pm-cat').value;
+        const price = parseFloat(document.getElementById('pm-price').value);
+        const oldPriceVal = parseFloat(document.getElementById('pm-old-price').value);
+        const stock = parseInt(document.getElementById('pm-stock').value || '100', 10);
+        const discount = document.getElementById('pm-discount').value.trim();
+        const badge = document.getElementById('pm-badge').value.trim() || 'Instant';
+        const icon = document.getElementById('pm-icon').value;
+        const sampleFormat = document.getElementById('pm-sample').value.trim() || 'account@fastmail.shop:Pass#123!';
+
+        if (!name || isNaN(price) || price <= 0) {
+            showToast('Enter valid product name and price');
+            return;
+        }
+        const catLabels = { email: 'Email', proxy: 'Proxy Items', vpn: 'VPN Items', social: 'Social' };
+        const colorMap = { email: 'text-orange-500', proxy: 'text-emerald-600', vpn: 'text-violet-600', social: 'text-blue-600' };
+        const bgMap = { email: 'from-teal-50 to-orange-50', proxy: 'from-teal-50 to-emerald-50', vpn: 'from-teal-50 to-violet-50', social: 'from-emerald-50 to-sky-50' };
+
+        if (editingProductIdx !== null) {
+            const p = store.products[editingProductIdx];
+            Object.assign(p, {
+                name, brand, category,
+                catLabel: catLabels[category] || 'Email',
+                price,
+                oldPrice: isNaN(oldPriceVal) ? null : oldPriceVal,
+                discount,
+                stock: isNaN(stock) ? p.stock : Math.max(0, stock),
+                badge, icon, sampleFormat
+            });
+            showToast('Product updated!');
+        } else {
+            store.products.unshift({
+                id: 'prod-' + Date.now(),
+                name, brand, category,
+                catLabel: catLabels[category] || 'Email',
+                price,
+                oldPrice: isNaN(oldPriceVal) ? null : oldPriceVal,
+                discount,
+                stock: isNaN(stock) ? 100 : Math.max(0, stock),
+                sold: 0,
+                badge, icon,
+                color: colorMap[category] || 'text-orange-500',
+                bg: bgMap[category] || 'from-teal-50 to-amber-50',
+                active: true,
+                sampleFormat
+            });
+            showToast('New product published!');
+        }
+        saveStore();
+        closeProductModal();
+        renderAll();
+    }
+
+    function askDeleteProduct(idx) {
+        if (store.products.length <= 1) {
+            showToast('At least 1 product must stay in store');
+            return;
+        }
+        openConfirm('Delete Product', `Remove "${store.products[idx].name}" from store catalog?`, () => {
+            store.products.splice(idx, 1);
+            saveStore();
+            renderAll();
+            showToast('Product deleted');
+        });
+    }
+
+    function setFinanceTab(tab) {
+        financeTab = tab;
+        const depBtn = document.getElementById('fin-btn-deposits');
+        const ordBtn = document.getElementById('fin-btn-orders');
+        document.getElementById('fin-deposits-panel').classList.toggle('hidden', tab !== 'deposits');
+        document.getElementById('fin-orders-panel').classList.toggle('hidden', tab !== 'orders');
+        depBtn.className = tab === 'deposits' ? 'py-2 rounded-xl text-xs font-extrabold btn-accent' : 'py-2 rounded-xl text-xs font-bold text-slate-400';
+        ordBtn.className = tab === 'orders' ? 'py-2 rounded-xl text-xs font-extrabold btn-accent' : 'py-2 rounded-xl text-xs font-bold text-slate-400';
+    }
+
+    function setDepFilter(flt) {
+        depFilter = flt;
+        document.querySelectorAll('.dep-flt').forEach(b => {
+            const active = b.textContent === flt || (flt === 'all' && b.textContent === 'All');
+            b.className = active ? 'dep-flt px-3 py-1 rounded-full text-[10px] font-extrabold bg-amber-500 text-white' : 'dep-flt px-3 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300';
+        });
+        renderDeposits();
+    }
+
+    function renderDeposits() {
+        const list = store.deposits.filter(d => depFilter === 'all' || d.status === depFilter);
+        document.getElementById('adm-deposit-list').innerHTML = list.map(d => {
+            const idx = store.deposits.indexOf(d);
+            return `
+            <div class="adm-card p-3.5 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-white">${d.user} · <span class="text-amber-400">৳${Number(d.amount).toFixed(2)}</span></div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">${d.method} · Trx: <b class="text-slate-200">${d.trx}</b> · ${d.time || ''}</div>
+                </div>
+                ${d.status === 'Pending' ? `
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="processDeposit(${idx}, true)" class="px-2.5 py-1.5 rounded-xl btn-accent text-[10px] font-extrabold">Approve</button>
+                    <button onclick="processDeposit(${idx}, false)" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-extrabold">Reject</button>
+                </div>` : `
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${d.status === 'Approved' ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'}">${d.status}</span>`}
+            </div>`;
+        }).join('') || '<div class="adm-card p-6 text-center text-xs text-slate-400">No deposits in this filter.</div>';
+    }
+
+    function processDeposit(idx, approve) {
+        const dep = store.deposits[idx];
+        if (!dep || dep.status !== 'Pending') return;
+        dep.status = approve ? 'Approved' : 'Rejected';
+        if (approve) {
+            const user = store.users.find(u => u.username === dep.user);
+            if (user) {
+                user.balance = +(user.balance + Number(dep.amount)).toFixed(2);
+            }
+            store.notifications.unshift({
+                id: 'nd-' + Date.now(),
+                title: `Deposit Approved (+৳${dep.amount})`,
+                body: `Your ${dep.method} top-up (${dep.trx}) has been credited to ${dep.user}.`,
+                time: 'Just now',
+                unread: true
+            });
+            const token = (store.settings.telegramBotToken || '').trim();
+            const chatId = (user && user.accountId) || (store.settings.telegramChatId || '').trim();
+            if (token && chatId) {
+                const msg = `✅ Payment Confirmed!\n💰 +${Number(dep.amount).toFixed(2)} TK added to your balance.\n\nOrder ID: PAY_${chatId}_${dep.trx}\nTap "Open Shop" to shop now!`;
+                if (window.AndroidBridge && window.AndroidBridge.sendTelegramMessage) {
+                    window.AndroidBridge.sendTelegramMessage(dep.id, token, String(chatId), msg);
+                } else {
+                    sendTelegramMsgWeb(dep.id, token, String(chatId), msg);
+                }
+            }
+            showToast(`Approved ৳${dep.amount} for ${dep.user}`);
+        } else {
+            store.notifications.unshift({
+                id: 'nd-' + Date.now(),
+                title: `Deposit Rejected (${dep.trx})`,
+                body: `Your ${dep.method} deposit request of ৳${dep.amount} was declined.`,
+                time: 'Just now',
+                unread: true
+            });
+            showToast('Deposit rejected');
+        }
+        saveStore();
+        renderAll();
+    }
+
+    function setOrdFilter(flt) {
+        ordFilter = flt;
+        document.querySelectorAll('.ord-flt').forEach(b => {
+            const active = b.textContent === flt || (flt === 'all' && b.textContent === 'All');
+            b.className = active ? 'ord-flt px-3 py-1 rounded-full text-[10px] font-extrabold bg-amber-500 text-white' : 'ord-flt px-3 py-1 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300';
+        });
+        renderOrders();
+    }
+
+    function renderOrders() {
+        const list = store.orders.filter(o => ordFilter === 'all' || o.status === ordFilter);
+        document.getElementById('adm-order-list').innerHTML = list.map(o => {
+            const idx = store.orders.indexOf(o);
+            return `
+            <div class="adm-card p-3.5 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-white truncate">${o.id} · ${o.product}</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${o.user} · ${o.qty} pcs (${o.fmt}) · <b class="text-amber-400">৳${Number(o.total).toFixed(2)}</b></div>
+                        ${o.fileName ? `<div class="text-[9px] text-sky-400 font-mono truncate mt-0.5">${o.fileName}</div>` : ''}
+                    </div>
+                    <button onclick="resendOrderTelegram(${idx})" class="px-2 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-300 text-[10px] font-extrabold shrink-0" title="Send to Telegram">
+                        <i class="fa-brands fa-telegram"></i> Send
+                    </button>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-700/70">
+                    ${['Pending', 'Processing', 'Delivered', 'Refunded'].map(st => `
+                        <button onclick="setOrderStatus(${idx}, '${st}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 ${o.status === st ? 'btn-accent' : 'bg-slate-800 text-slate-300 border border-slate-700'}">${st}</button>
+                    `).join('')}
+                </div>
+            </div>`;
+        }).join('') || '<div class="adm-card p-6 text-center text-xs text-slate-400">No orders in this filter.</div>';
+    }
+
+    function resendOrderTelegram(idx) {
+        const ord = store.orders[idx];
+        const token = (store.settings.telegramBotToken || '').trim();
+        const user = store.users.find(u => u.username === ord.user);
+        const chatId = (user && user.accountId) || (store.settings.telegramChatId || '').trim();
+        if (!token || !chatId) {
+            showToast('Set Bot Token & Chat ID in Settings first');
+            return;
+        }
+        const fileName = ord.fileName || `delivery_${ord.id.replace('#','')}.txt`;
+        const fileContent = ord.fileContent || ord.payload || `${ord.product} | Qty: ${ord.qty}`;
+        const caption = `✅ Purchase Successful!\n📦 Product: ${ord.product}\n🔢 Qty: ${ord.qty} pcs\n💰 Cost: ${Number(ord.total).toFixed(2)} TK`;
+        if (window.AndroidBridge && window.AndroidBridge.sendTelegramDelivery) {
+            window.AndroidBridge.sendTelegramDelivery(ord.id, token, String(chatId), fileName, fileContent, caption);
+            showToast('Sending delivery file to Telegram...');
+        } else {
+            sendTelegramDocWeb(ord.id, token, String(chatId), fileName, fileContent, caption);
+            showToast('Sending delivery file to Telegram...');
+        }
+    }
+
+    function setOrderStatus(idx, newStatus) {
+        const ord = store.orders[idx];
+        const prev = ord.status;
+        if (prev === newStatus) return;
+        ord.status = newStatus;
+        if (newStatus === 'Refunded' && prev !== 'Refunded') {
+            const user = store.users.find(u => u.username === ord.user);
+            if (user) {
+                user.balance = +(user.balance + Number(ord.total)).toFixed(2);
+                user.cancelled = (user.cancelled || 0) + 1;
+            }
+            store.notifications.unshift({
+                id: 'no-' + Date.now(),
+                title: `Order ${ord.id} Refunded`,
+                body: `৳${Number(ord.total).toFixed(2)} has been refunded to your wallet.`,
+                time: 'Just now',
+                unread: true
+            });
+            showToast(`Refunded ৳${Number(ord.total).toFixed(2)} to ${ord.user}`);
+        } else {
+            showToast(`Order ${ord.id} → ${newStatus}`);
+        }
+        saveStore();
+        renderAll();
+    }
+
+    function renderUsers() {
+        const q = (document.getElementById('user-search').value || '').toLowerCase();
+        const filtered = store.users.filter(u => !q || u.name.toLowerCase().includes(q) || u.username.toLowerCase().includes(q) || u.accountId.includes(q));
+        document.getElementById('adm-user-list').innerHTML = filtered.map(u => {
+            const idx = store.users.indexOf(u);
+            return `
+            <div class="adm-card p-3.5 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-xs font-extrabold text-white flex items-center gap-1.5">
+                            <span class="truncate">${u.name}</span>
+                            ${u.verified ? '<i class="fa-solid fa-circle-check text-sky-400 text-[11px]"></i>' : ''}
+                            ${u.banned ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[9px]">BANNED</span>' : ''}
+                        </div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">${u.username} · ID: ${u.accountId}</div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-xs font-extrabold text-emerald-400">৳${Number(u.balance).toFixed(2)}</div>
+                        <div class="text-[9px] text-slate-400">${u.ordersCount || 0} orders</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1 border-t border-slate-700/70">
+                    <button onclick="openUserBalanceModal(${idx})" class="flex-1 py-1.5 rounded-xl btn-accent text-[10px] font-extrabold">Adjust Balance</button>
+                    <button onclick="toggleUserVerify(${idx})" class="px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-[10px] font-bold">${u.verified ? 'Unverify' : 'Verify'}</button>
+                    <button onclick="toggleUserBan(${idx})" class="px-2.5 py-1.5 rounded-xl ${u.banned ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'} text-[10px] font-bold">${u.banned ? 'Unban' : 'Ban'}</button>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function openUserBalanceModal(idx) {
+        adjustingUserIdx = idx;
+        const u = store.users[idx];
+        document.getElementById('um-title').textContent = 'Adjust Wallet Balance';
+        document.getElementById('um-adjust-fields').classList.remove('hidden');
+        document.getElementById('um-create-fields').classList.add('hidden');
+        document.getElementById('um-user-label').textContent = u.username;
+        document.getElementById('um-cur-bal').textContent = '৳' + Number(u.balance).toFixed(2);
+        document.getElementById('um-delta-inp').value = '';
+        document.getElementById('user-modal').classList.remove('hidden');
+        syncBackState();
+    }
+
+    function openAddUserModal() {
+        document.getElementById('um-title').textContent = 'Create New User';
+        document.getElementById('um-adjust-fields').classList.add('hidden');
+        document.getElementById('um-create-fields').classList.remove('hidden');
+        document.getElementById('um-new-name').value = '';
+        document.getElementById('um-new-username').value = '';
+        document.getElementById('um-new-bal').value = '100';
+        document.getElementById('user-modal').classList.remove('hidden');
+        syncBackState();
+    }
+
+    function closeUserModal() {
+        document.getElementById('user-modal').classList.add('hidden');
+        syncBackState();
+    }
+
+    function applyQuickBal(delta) {
+        document.getElementById('um-delta-inp').value = delta;
+    }
+
+    function saveUserBalanceModal() {
+        const delta = parseFloat(document.getElementById('um-delta-inp').value);
+        if (isNaN(delta) || delta === 0) {
+            showToast('Enter non-zero amount');
+            return;
+        }
+        const u = store.users[adjustingUserIdx];
+        u.balance = Math.max(0, +(u.balance + delta).toFixed(2));
+        saveStore();
+        closeUserModal();
+        renderAll();
+        showToast(`${u.username} balance → ৳${u.balance.toFixed(2)}`);
+    }
+
+    function saveNewUser() {
+        const name = document.getElementById('um-new-name').value.trim();
+        let username = document.getElementById('um-new-username').value.trim();
+        const balance = parseFloat(document.getElementById('um-new-bal').value || '0');
+        if (!name || !username) {
+            showToast('Enter name and username');
+            return;
+        }
+        if (!username.startsWith('@')) username = '@' + username;
+        store.users.push({
+            id: 'u-' + Date.now(),
+            accountId: String(Math.floor(8888940000 + Math.random() * 9999)),
+            name, username,
+            balance: isNaN(balance) ? 0 : Math.max(0, balance),
+            ordersCount: 0, spent: 0, cancelled: 0,
+            verified: false, banned: false,
+            joinedAt: 'Today', isCurrent: false
+        });
+        saveStore();
+        closeUserModal();
+        renderAll();
+        showToast('User created');
+    }
+
+    function toggleUserVerify(idx) {
+        store.users[idx].verified = !store.users[idx].verified;
+        saveStore();
+        renderUsers();
+        showToast(store.users[idx].verified ? 'User verified' : 'Verification removed');
+    }
+
+    function toggleUserBan(idx) {
+        store.users[idx].banned = !store.users[idx].banned;
+        saveStore();
+        renderUsers();
+        showToast(store.users[idx].banned ? 'User banned' : 'User unbanned');
+    }
+
+    function renderSettings() {
+        const gw = store.settings.gateways || {};
+        document.getElementById('set-gw-bkash').value = gw['bKash'] || '';
+        document.getElementById('set-gw-nagad').value = gw['Nagad'] || '';
+        document.getElementById('set-gw-rocket').value = gw['Rocket'] || '';
+        document.getElementById('set-gw-binance').value = gw['Binance Pay'] || '';
+        document.getElementById('set-usd-rate').value = store.settings.usdRate || 120;
+
+        document.getElementById('set-tg-token').value = store.settings.telegramBotToken || '';
+        document.getElementById('set-tg-chat').value = store.settings.telegramChatId || '8888945037';
+        const tgBadge = document.getElementById('tg-bot-badge');
+        const hasBot = !!(store.settings.telegramBotToken && store.settings.telegramBotToken.trim());
+        tgBadge.textContent = hasBot ? 'Connected' : 'Not Set';
+        tgBadge.className = hasBot
+            ? 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+            : 'px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-slate-800 text-slate-400';
+
+        const pinOn = !!store.settings.adminPinEnabled;
+        const toggleBtn = document.getElementById('pin-toggle-btn');
+        toggleBtn.textContent = pinOn ? 'ON' : 'OFF';
+        toggleBtn.className = pinOn
+            ? 'px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+            : 'px-3 py-1.5 rounded-full text-[11px] font-extrabold bg-slate-800 text-slate-300 border border-slate-700';
+        document.getElementById('lock-btn').classList.toggle('hidden', !pinOn);
+    }
+
+    function saveTelegramSettings() {
+        store.settings.telegramBotToken = document.getElementById('set-tg-token').value.trim();
+        store.settings.telegramChatId = document.getElementById('set-tg-chat').value.trim() || '8888945037';
+        saveStore();
+        renderSettings();
+        showToast('Telegram Bot settings saved!');
+    }
+
+    function testTelegramBot() {
+        const token = document.getElementById('set-tg-token').value.trim();
+        const chatId = document.getElementById('set-tg-chat').value.trim();
+        if (!token || !chatId) {
+            showToast('Enter both Bot Token and Chat ID');
+            return;
+        }
+        store.settings.telegramBotToken = token;
+        store.settings.telegramChatId = chatId;
+        saveStore();
+        const msg = '✅ ELITE ACCESS Bot Connected!\nInstant CSV/TXT order deliveries are now active.';
+        if (window.AndroidBridge && window.AndroidBridge.sendTelegramMessage) {
+            window.AndroidBridge.sendTelegramMessage('test-tg', token, chatId, msg);
+            showToast('Sending test message...');
+        } else {
+            sendTelegramMsgWeb('test-tg', token, chatId, msg);
+            showToast('Sending test message...');
+        }
+    }
+
+    function sendTelegramMsgWeb(refId, token, chatId, text) {
+        const body = new URLSearchParams({ chat_id: String(chatId), text });
+        fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+        })
+        .then(r => r.json())
+        .then(data => {
+            window.onTelegramDeliveryStatus(refId, !!(data && data.ok), (data && data.ok) ? 'Message sent' : ((data && data.description) || 'Failed'));
+        })
+        .catch(err => {
+            window.onTelegramDeliveryStatus(refId, false, (err && err.message) ? err.message : 'Network error');
+        });
+    }
+
+    function sendTelegramDocWeb(refId, token, chatId, fileName, fileContent, caption) {
+        const formData = new FormData();
+        formData.append('chat_id', String(chatId));
+        formData.append('caption', caption);
+        formData.append('document', new Blob([fileContent], { type: 'text/plain;charset=utf-8' }), fileName);
+        fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+            method: 'POST',
+            body: formData
+        })
+        .then(r => r.json())
+        .then(data => {
+            window.onTelegramDeliveryStatus(refId, !!(data && data.ok), (data && data.ok) ? 'Delivered' : ((data && data.description) || 'Failed'));
+        })
+        .catch(err => {
+            window.onTelegramDeliveryStatus(refId, false, (err && err.message) ? err.message : 'Network error');
+        });
+    }
+
+    window.onTelegramDeliveryStatus = function(refId, ok, detail) {
+        if (ok) {
+            const ord = store.orders.find(o => o.id === refId);
+            if (ord) {
+                ord.telegramStatus = 'Sent to Telegram ✓';
+                saveStore();
+            }
+            showToast('Telegram: ' + detail);
+        } else {
+            showToast('Telegram failed: ' + detail);
+        }
+    };
+
+    function saveGatewaysAndRate() {
+        store.settings.gateways['bKash'] = document.getElementById('set-gw-bkash').value.trim();
+        store.settings.gateways['Nagad'] = document.getElementById('set-gw-nagad').value.trim();
+        store.settings.gateways['Rocket'] = document.getElementById('set-gw-rocket').value.trim();
+        store.settings.gateways['Binance Pay'] = document.getElementById('set-gw-binance').value.trim();
+        const rate = parseFloat(document.getElementById('set-usd-rate').value);
+        if (!isNaN(rate) && rate > 0) store.settings.usdRate = rate;
+        saveStore();
+        showToast('Gateways & USDT rate updated!');
+    }
+
+    function togglePinLock() {
+        store.settings.adminPinEnabled = !store.settings.adminPinEnabled;
+        saveStore();
+        renderSettings();
+        showToast(store.settings.adminPinEnabled ? 'Admin PIN Lock enabled' : 'Admin PIN Lock disabled');
+    }
+
+    function updateAdminPin() {
+        const pin = document.getElementById('set-admin-pin').value.trim();
+        if (!/^\d{4}$/.test(pin)) {
+            showToast('Enter a 4-digit PIN');
+            return;
+        }
+        store.settings.adminPin = pin;
+        store.settings.adminPinEnabled = true;
+        saveStore();
+        document.getElementById('set-admin-pin').value = '';
+        renderSettings();
+        showToast('Admin PIN updated & enabled');
+    }
+
+    function lockAdminNow() {
+        isUnlocked = false;
+        document.getElementById('pin-unlock-input').value = '';
+        document.getElementById('pin-lock-screen').classList.remove('hidden');
+    }
+
+    function unlockWithPin() {
+        const entered = document.getElementById('pin-unlock-input').value.trim();
+        if (entered === (store.settings.adminPin || '1234')) {
+            isUnlocked = true;
+            document.getElementById('pin-lock-screen').classList.add('hidden');
+            showToast('Admin unlocked');
+        } else {
+            showToast('Incorrect PIN');
+        }
+    }
+
+    let confirmAction = null;
+    function openConfirm(title, msg, onConfirm) {
+        document.getElementById('cm-title').textContent = title;
+        document.getElementById('cm-msg').textContent = msg;
+        confirmAction = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+        syncBackState();
+    }
+    function closeConfirmModal() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        confirmAction = null;
+        syncBackState();
+    }
+    document.getElementById('cm-ok-btn').addEventListener('click', () => {
+        const fn = confirmAction;
+        closeConfirmModal();
+        if (fn) fn();
+    });
+
+    function confirmResetDb() {
+        openConfirm('Reset Store Database', 'Restore all products, users, orders and settings to defaults?', () => {
+            store = JSON.parse(JSON.stringify(DEFAULT_STORE));
+            saveStore();
+            renderAll();
+            showToast('Database restored to defaults');
+        });
+    }
+
+    function syncBackState() {
+        const modalOpen = !document.getElementById('product-modal').classList.contains('hidden')
+            || !document.getElementById('user-modal').classList.contains('hidden')
+            || !document.getElementById('confirm-modal').classList.contains('hidden');
+        const canGoBack = modalOpen || currentTab !== 'overview';
+        if (window.AndroidBridge && window.AndroidBridge.setCanGoBack) {
+            window.AndroidBridge.setCanGoBack(canGoBack);
+        }
+        const tgBb = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.BackButton;
+        if (tgBb) {
+            try {
+                if (canGoBack) tgBb.show();
+                else tgBb.hide();
+            } catch (_) {}
+        }
+    }
+
+    window.handleAndroidBack = function() {
+        if (!document.getElementById('confirm-modal').classList.contains('hidden')) {
+            closeConfirmModal();
+            return true;
+        }
+        if (!document.getElementById('product-modal').classList.contains('hidden')) {
+            closeProductModal();
+            return true;
+        }
+        if (!document.getElementById('user-modal').classList.contains('hidden')) {
+            closeUserModal();
+            return true;
+        }
+        if (currentTab !== 'overview') {
+            switchTab('overview');
+            return true;
+        }
+        return false;
+    };
+
+    function initTelegramMiniApp() {
+        const tg = window.Telegram && window.Telegram.WebApp;
+        if (!tg) return;
+        try {
+            tg.ready();
+            tg.expand();
+            if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0f172a');
+            if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#0f172a');
+            if (tg.BackButton && typeof tg.BackButton.onClick === 'function') {
+                tg.BackButton.onClick(() => { window.handleAndroidBack(); });
+            }
+        } catch (_) {}
+    }
+
+    loadStore();
+    initTelegramMiniApp();
+    if (store.settings.adminPinEnabled) {
+        isUnlocked = false;
+        document.getElementById('pin-lock-screen').classList.remove('hidden');
+    }
+    renderAll();
+    syncBackState();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Elite Access</string>
+    <string name="admin_app_name">Elite Admin</string>
+    <string name="search_placeholder">Search products…</string>
+    <string name="back_label">Back</string>
+    <string name="unit_price_label">UNIT PRICE</string>
+    <string name="instant_badge">Instant</string>
+    <string name="in_stock_label">In stock</string>
+    <string name="quantity_label">Quantity</string>
+    <string name="file_format_label">File Format</string>
+    <string name="format_txt">TXT file</string>
+    <string name="format_excel_csv">Excel / CSV</string>
+    <string name="product_details_title">Product Details</string>
+    <string name="order_summary_title">Order Summary</string>
+    <string name="buy_now">Buy Now</string>
+    <string name="total_label">Total</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_num_mail">Num &amp; Mail</string>
+    <string name="nav_deposit">Deposit</string>
+    <string name="nav_mb_check">MB Check</string>
+    <string name="nav_profile">Profile</string>
+</resources>
